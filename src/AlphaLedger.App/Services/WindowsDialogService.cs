@@ -43,6 +43,19 @@ public sealed class WindowsDialogService
         return dialog.ShowDialog() == true ? dialog.FileName : null;
     }
 
+    public string? SavePdf(string defaultName)
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = "حفظ مطالبة مالية",
+            Filter = "ملف PDF (*.pdf)|*.pdf",
+            FileName = defaultName,
+            AddExtension = true,
+            DefaultExt = ".pdf"
+        };
+        return dialog.ShowDialog() == true ? dialog.FileName : null;
+    }
+
     public void PrintCollectionReceipt(
         string companyName,
         string feeDescription,

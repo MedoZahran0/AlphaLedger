@@ -107,6 +107,7 @@ public partial class App : Application
 
                     // UI Services
                     services.AddSingleton<WindowsDialogService>();
+                    services.AddSingleton<OperationClaimPdfService>();
                     services.AddSingleton<WindowsFolderPicker>();
                     services.AddSingleton<GitHubUpdateService>();
                     services.AddSingleton<ApplicationUpdateService>();

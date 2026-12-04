@@ -65,16 +65,16 @@
     </Style>
 
     <Style x:Key="PrimaryButtonStyle" TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource NavyBrush}"/>
+        <Setter Property="Background" Value="#176B87"/>
         <Setter Property="Foreground" Value="White"/>
-        <Setter Property="Padding" Value="14,6"/>
-        <Setter Property="MinHeight" Value="30"/>
+        <Setter Property="Padding" Value="16,9"/>
+        <Setter Property="MinHeight" Value="38"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="2">
+                    <Border x:Name="ButtonBorder" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="9">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                 </ControlTemplate>
@@ -82,7 +82,7 @@
         </Setter>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+                <Setter Property="Background" Value="#0D4F66"/>
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
                 <Setter Property="Opacity" Value="0.5"/>
@@ -91,35 +91,52 @@
     </Style>
 
     <Style x:Key="SecondaryButtonStyle" TargetType="Button">
-        <Setter Property="Background" Value="White"/>
-        <Setter Property="Foreground" Value="{StaticResource NavyBrush}"/>
-        <Setter Property="Padding" Value="12,5"/>
-        <Setter Property="MinHeight" Value="30"/>
-        <Setter Property="BorderBrush" Value="{StaticResource BorderBrushKey}"/>
+        <Setter Property="Background" Value="#F8FAFC"/>
+        <Setter Property="Foreground" Value="#174B63"/>
+        <Setter Property="Padding" Value="14,8"/>
+        <Setter Property="MinHeight" Value="38"/>
+        <Setter Property="BorderBrush" Value="#D8E2EA"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" CornerRadius="2">
+                            BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" CornerRadius="9">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="#E8F3F7"/>
+                <Setter Property="BorderBrush" Value="#78AABD"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="ModernPanelStyle" TargetType="Border">
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="BorderBrush" Value="#E2EAF0"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="Padding" Value="18"/>
+        <Setter Property="Effect">
+            <Setter.Value><DropShadowEffect BlurRadius="16" ShadowDepth="2" Opacity="0.07" Color="#0F2840"/></Setter.Value>
+        </Setter>
     </Style>
 
     <Style TargetType="TextBox">
-        <Setter Property="Padding" Value="6,4"/>
-        <Setter Property="MinHeight" Value="28"/>
-        <Setter Property="BorderBrush" Value="{StaticResource BorderBrushKey}"/>
+        <Setter Property="Padding" Value="10,7"/>
+        <Setter Property="MinHeight" Value="36"/>
+        <Setter Property="BorderBrush" Value="#D7E1E9"/>
         <Setter Property="BorderThickness" Value="1"/>
     </Style>
 
     <Style TargetType="ComboBox">
-        <Setter Property="MinHeight" Value="28"/>
-        <Setter Property="Padding" Value="4"/>
+        <Setter Property="MinHeight" Value="36"/>
+        <Setter Property="Padding" Value="8,5"/>
     </Style>
 
     <Style TargetType="DataGrid">
@@ -130,10 +147,10 @@
         <Setter Property="SelectionMode" Value="Single"/>
         <Setter Property="GridLinesVisibility" Value="Horizontal"/>
         <Setter Property="HeadersVisibility" Value="Column"/>
-        <Setter Property="RowHeight" Value="28"/>
-        <Setter Property="BorderBrush" Value="{StaticResource BorderBrushKey}"/>
+        <Setter Property="RowHeight" Value="42"/>
+        <Setter Property="BorderBrush" Value="#E0E8EE"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="AlternatingRowBackground" Value="#FAFBFC"/>
+        <Setter Property="AlternatingRowBackground" Value="#F8FBFC"/>
         <Setter Property="RowBackground" Value="White"/>
         <Setter Property="EnableRowVirtualization" Value="True"/>
         <Setter Property="CanUserSortColumns" Value="True"/>
@@ -141,10 +158,10 @@
     </Style>
 
     <Style TargetType="DataGridColumnHeader">
-        <Setter Property="Background" Value="#EEF2F6"/>
-        <Setter Property="Foreground" Value="{StaticResource NavyBrush}"/>
+        <Setter Property="Background" Value="#F0F6F8"/>
+        <Setter Property="Foreground" Value="#17506A"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Padding" Value="8,6"/>
+        <Setter Property="Padding" Value="12,10"/>
         <Setter Property="BorderBrush" Value="{StaticResource BorderBrushKey}"/>
         <Setter Property="BorderThickness" Value="0,0,1,1"/>
     </Style>

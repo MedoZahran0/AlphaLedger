@@ -14,6 +14,8 @@ namespace AlphaLedger.App;
 /// </summary>
 public partial class MainWindow : Window
 {
+    private const double CollapsedSidebarWidth = 64;
+    private const double ExpandedSidebarWidth = 236;
     private readonly MainWindowViewModel _viewModel;
     public MainWindowViewModel ViewModel => _viewModel;
     private readonly IServiceProvider _serviceProvider;
@@ -36,6 +38,12 @@ public partial class MainWindow : Window
         await _viewModel.InitializeAsync();
         ShowScreen("dashboard", LocalizationService.Instance.GetString("NavDashboard"), NavDashboard, GetOrCreateDashboardView);
     }
+
+    private void NavigationRail_MouseEnter(object sender, MouseEventArgs e)
+        => SidebarColumn.Width = new GridLength(ExpandedSidebarWidth);
+
+    private void NavigationRail_MouseLeave(object sender, MouseEventArgs e)
+        => SidebarColumn.Width = new GridLength(CollapsedSidebarWidth);
 
     private DashboardView GetOrCreateDashboardView()
     {

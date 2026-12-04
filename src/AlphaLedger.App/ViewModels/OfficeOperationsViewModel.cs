@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.IO;
 using AlphaLedger.App.Localization;
 using AlphaLedger.App.Services;
 using AlphaLedger.Core.Abstractions;
@@ -19,6 +20,7 @@ public partial class OfficeOperationsViewModel : ObservableObject
     private readonly IArchiveAttachmentService _attachmentService;
     private readonly ICompanyArchiveService _archiveService;
     private readonly WindowsDialogService _dialogs;
+    private readonly OperationClaimPdfService _claimPdf;
     private readonly Guid? _initialCompanyId;
     private bool _companyReloadPending;
     public event Action<Guid>? OpenCompanyRequested;
@@ -31,6 +33,7 @@ public partial class OfficeOperationsViewModel : ObservableObject
         IArchiveAttachmentService attachmentService,
         ICompanyArchiveService archiveService,
         WindowsDialogService dialogs,
+        OperationClaimPdfService claimPdf,
         Guid companyId = default,
         Guid fiscalYearId = default)
     {
@@ -40,6 +43,7 @@ public partial class OfficeOperationsViewModel : ObservableObject
         _attachmentService = attachmentService;
         _archiveService = archiveService;
         _dialogs = dialogs;
+        _claimPdf = claimPdf;
         _initialCompanyId = companyId == Guid.Empty ? null : companyId;
         SelectedCompanyId = _initialCompanyId;
         SelectedFiscalYearId = fiscalYearId == Guid.Empty ? null : fiscalYearId;
@@ -465,6 +469,46 @@ public partial class OfficeOperationsViewModel : ObservableObject
         catch (Exception ex)
         {
             _dialogs.Error(LocalizationService.Instance.TranslateMessage(ex.Message));
+        }
+    }
+
+    [RelayCommand]
+    public void ExportClaimPdf()
+    {
+        if (SelectedItem is null)
+        {
+            _dialogs.Warning("اختر العملية التي تريد إصدار مطالبة لها أولاً.");
+            return;
+        }
+
+        if (SelectedItem.AgreedFee <= 0)
+        {
+            _dialogs.Warning("أدخل إجمالي أتعاب العملية أولاً حتى يمكن إصدار المطالبة.");
+            return;
+        }
+
+        var company = Companies.FirstOrDefault(item => item.Id == SelectedItem.CompanyId);
+        if (company is null)
+        {
+            _dialogs.Warning("تعذر العثور على بيانات الشركة الخاصة بهذه العملية.");
+            return;
+        }
+
+        var safeName = string.Concat(company.DisplayName.Select(character =>
+            Path.GetInvalidFileNameChars().Contains(character) ? '_' : character));
+        var path = _dialogs.SavePdf($"مطالبة-{safeName}-{DateTime.Today:yyyyMMdd}.pdf");
+        if (string.IsNullOrWhiteSpace(path))
+            return;
+
+        try
+        {
+            _claimPdf.Export(path, company, SelectedItem);
+            StatusMessage = "تم تصدير مطالبة العملية بصيغة PDF.";
+            _dialogs.Info(StatusMessage);
+        }
+        catch (Exception ex)
+        {
+            _dialogs.Error($"تعذر إنشاء ملف المطالبة: {ex.Message}");
         }
     }
 
