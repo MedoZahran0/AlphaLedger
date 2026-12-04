@@ -374,6 +374,7 @@ public partial class FeesViewModel : ObservableObject
                 Id = _editingCollectionId ?? Guid.NewGuid(),
                 CompanyId = SelectedFee.CompanyId,
                 FeeId = SelectedFee.Id,
+                OperationId = SelectedFee.OperationId,
                 CollectionDate = CollectionDate,
                 AmountReceived = CollectionAmount,
                 PaymentMethod = PaymentMethod.Trim(),
@@ -587,6 +588,8 @@ public partial class FeesViewModel : ObservableObject
                 CompanyId = collection.CompanyId,
                 FeeId = collection.FeeId,
                 FeeDescription = SelectedFee.Description,
+                OperationDescription = Operations.FirstOrDefault(operation =>
+                    operation.Id == (collection.OperationId ?? SelectedFee.OperationId))?.ServiceCategory,
                 AmountReceived = collection.AmountReceived,
                 PaymentMethod = collection.PaymentMethod,
                 CollectionDate = collection.CollectionDate,

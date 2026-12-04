@@ -31,6 +31,7 @@ public class CollectionListItem
     public Guid CompanyId { get; set; }
     public Guid? FeeId { get; set; }
     public string FeeDescription { get; set; } = string.Empty;
+    public string? OperationDescription { get; set; }
     public decimal AmountReceived { get; set; }
     public string PaymentMethod { get; set; } = LocalizationService.Instance.GetString("PaymentMethodCash");
     public DateOnly CollectionDate { get; set; }

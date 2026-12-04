@@ -262,7 +262,7 @@ public class CompanyWorkflowTests
                 CompanyId = company.Id,
                 FiscalYearId = fiscalYear.Id,
                 ServiceCategory = "VAT return preparation",
-                Description = "Prepare quarterly VAT return",
+                Description = string.Empty,
                 StartDate = new DateOnly(2026, 1, 1),
                 DueDate = new DateOnly(2026, 4, 30),
                 Status = AlphaLedger.Core.Enums.OperationStatus.InProgress,
@@ -270,6 +270,7 @@ public class CompanyWorkflowTests
                 CreatedAtUtc = DateTime.UtcNow
             });
             Assert.Equal(AlphaLedger.Core.Enums.OperationPriority.High, operation.Priority);
+            Assert.Equal(operation.ServiceCategory, operation.Description);
             var companyOperations = await operationService.GetOperationsAsync(company.Id);
             Assert.Contains(companyOperations, x => x.Id == operation.Id);
 
@@ -344,11 +345,13 @@ public class CompanyWorkflowTests
                 Id = Guid.NewGuid(),
                 CompanyId = company.Id,
                 FeeId = fee.Id,
+                OperationId = operation.Id,
                 CollectionDate = new DateOnly(2026, 2, 1),
                 AmountReceived = 600m,
                 PaymentMethod = "Bank transfer",
                 ReceiptNumber = "TST-REC-001"
             });
+            Assert.Equal(operation.Id, collection.OperationId);
             Assert.Equal(400m, await collectionService.GetOutstandingBalanceAsync(fee.Id));
             Assert.Equal(AlphaLedger.Core.Enums.FeeStatus.PartiallyCollected,
                 (await feeService.GetFeeAsync(fee.Id))?.Status);

@@ -39,9 +39,11 @@ public sealed class OperationService : IOperationService
 
     public async Task<OfficeOperation> AddOperationAsync(OfficeOperation operation, CancellationToken cancellationToken = default)
     {
-        await ValidateReferencesAsync(operation, cancellationToken);
         operation.ServiceCategory = operation.ServiceCategory.Trim();
-        operation.Description = operation.Description.Trim();
+        operation.Description = string.IsNullOrWhiteSpace(operation.Description)
+            ? operation.ServiceCategory
+            : operation.Description.Trim();
+        await ValidateReferencesAsync(operation, cancellationToken);
         operation.TaxPeriod = string.IsNullOrWhiteSpace(operation.TaxPeriod) ? null : operation.TaxPeriod.Trim();
         operation.Notes = string.IsNullOrWhiteSpace(operation.Notes) ? null : operation.Notes.Trim();
         if (operation.CreatedAtUtc == default)
@@ -62,6 +64,10 @@ public sealed class OperationService : IOperationService
             ?? throw new BusinessException("Operation not found.");
         if (operation.CompanyId != existing.CompanyId)
             throw new BusinessException("An operation cannot be moved to another company.");
+        operation.ServiceCategory = operation.ServiceCategory.Trim();
+        operation.Description = string.IsNullOrWhiteSpace(operation.Description)
+            ? operation.ServiceCategory
+            : operation.Description.Trim();
         await ValidateReferencesAsync(operation, cancellationToken);
         if (operation.FiscalYearId != existing.FiscalYearId &&
             (await _db.Fees.AnyAsync(fee => fee.OperationId == id &&
@@ -72,8 +78,8 @@ public sealed class OperationService : IOperationService
                 cancellationToken)))
             throw new BusinessException("The operation cannot be moved to a fiscal year that conflicts with its linked fees or tax returns.");
 
-        existing.ServiceCategory = operation.ServiceCategory.Trim();
-        existing.Description = operation.Description.Trim();
+        existing.ServiceCategory = operation.ServiceCategory;
+        existing.Description = operation.Description;
         existing.TaxPeriod = string.IsNullOrWhiteSpace(operation.TaxPeriod) ? null : operation.TaxPeriod.Trim();
         existing.FiscalYearId = operation.FiscalYearId;
         existing.AssignedEmployeeId = operation.AssignedEmployeeId;

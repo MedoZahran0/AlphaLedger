@@ -42,7 +42,6 @@
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="الشركة" Binding="{Binding Company.DisplayName}" Width="*"/>
                             <DataGridTextColumn Header="الخدمة" Binding="{Binding ServiceCategory}" Width="*"/>
-                            <DataGridTextColumn Header="الوصف" Binding="{Binding Description}" Width="*"/>
                             <DataGridTextColumn Header="الاستحقاق" Binding="{Binding DueDate, StringFormat='{}{0:dd/MM/yyyy}'}" Width="105"/>
                             <DataGridTextColumn Header="الإجمالي" Binding="{Binding AgreedFee, StringFormat='{}{0:N2}'}" Width="100"/>
                             <DataGridTextColumn Header="الحالة" Binding="{Binding Status, Converter={StaticResource EnumToDisplayConverter}}" Width="120"/>
@@ -59,8 +58,6 @@
                             <TextBlock Text="البيانات الأساسية فقط — التفاصيل الإضافية اختيارية." Foreground="#708090" Margin="0,4,0,16"/>
                             <TextBlock Text="نوع الخدمة *" FontWeight="SemiBold"/>
                             <TextBox Text="{Binding ServiceCategory, UpdateSourceTrigger=PropertyChanged}" Margin="0,5,0,12" ToolTip="مثال: إقرار ضريبة القيمة المضافة"/>
-                            <TextBlock Text="وصف العملية" FontWeight="SemiBold"/>
-                            <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" Margin="0,5,0,12"/>
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                 <StackPanel Margin="0,0,6,0"><TextBlock Text="تاريخ الاستحقاق" FontWeight="SemiBold"/><TextBox Text="{Binding DueDate, UpdateSourceTrigger=PropertyChanged}" Margin="0,5,0,12"/></StackPanel>
@@ -68,12 +65,13 @@
                             </Grid>
                             <Expander Header="تفاصيل إضافية" Foreground="#174B63" Margin="0,0,0,14">
                                 <StackPanel Margin="0,12,0,0">
+                                    <TextBlock Text="وصف العملية (اختياري)"/><TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" Margin="0,5,0,10"/>
                                     <TextBlock Text="الموظف المسؤول"/><ComboBox ItemsSource="{Binding Employees}" DisplayMemberPath="FullName" SelectedValuePath="Id" SelectedValue="{Binding AssignedEmployeeId}" Margin="0,5,0,10"/>
                                     <TextBlock Text="الحالة"/><ComboBox ItemsSource="{Binding OperationStatuses}" SelectedItem="{Binding OperationStatus}" Margin="0,5,0,10"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumToDisplayConverter}}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
                                     <TextBlock Text="ملاحظات"/><TextBox Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" Height="58" Margin="0,5,0,0"/>
                                 </StackPanel>
                             </Expander>
-                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Button Grid.Column="0" Content="حفظ العملية" Command="{Binding AddOperationCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,6,0"/><Button Grid.Column="1" Content="حفظ التعديل" Command="{Binding SaveEditCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="6,0,0,0"/></Grid>
+                            <Button Content="حفظ العملية" Command="{Binding AddOperationCommand}" Style="{StaticResource PrimaryButtonStyle}"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource ModernPanelStyle}" Margin="0,14,0,0" Background="#F8FCFD">

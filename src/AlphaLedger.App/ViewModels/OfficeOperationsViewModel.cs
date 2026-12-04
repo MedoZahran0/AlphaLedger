@@ -224,6 +224,12 @@ public partial class OfficeOperationsViewModel : ObservableObject
     [RelayCommand]
     public async Task AddOperationAsync()
     {
+        if (IsEditMode)
+        {
+            await SaveEditAsync();
+            return;
+        }
+
         if (string.IsNullOrWhiteSpace(ServiceCategory))
         {
             _dialogs.Warning(Text("OperationsCategoryRequired"));
