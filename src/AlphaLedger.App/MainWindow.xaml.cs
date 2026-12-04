@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 using AlphaLedger.App.Localization;
 using AlphaLedger.App.ViewModels;
 using AlphaLedger.App.Views;
@@ -14,7 +16,7 @@ namespace AlphaLedger.App;
 /// </summary>
 public partial class MainWindow : Window
 {
-    private const double CollapsedSidebarWidth = 64;
+    private const double CollapsedSidebarWidth = 12;
     private const double ExpandedSidebarWidth = 236;
     private readonly MainWindowViewModel _viewModel;
     public MainWindowViewModel ViewModel => _viewModel;
@@ -22,6 +24,7 @@ public partial class MainWindow : Window
     private readonly Dictionary<string, FrameworkElement> _screenCache = new(StringComparer.Ordinal);
     private CompaniesViewModel? _companiesViewModel;
     private DashboardViewModel? _dashboardViewModel;
+    private bool _isSidebarExpanded;
 
     public MainWindow(MainWindowViewModel viewModel, IServiceProvider serviceProvider)
     {
@@ -29,6 +32,8 @@ public partial class MainWindow : Window
         _viewModel = viewModel;
         _serviceProvider = serviceProvider;
         DataContext = _viewModel;
+        UpdateSidebarDirection();
+        LocalizationService.Instance.CultureChanged += UpdateSidebarDirection;
 
         Loaded += MainWindow_Loaded;
     }
@@ -40,10 +45,54 @@ public partial class MainWindow : Window
     }
 
     private void NavigationRail_MouseEnter(object sender, MouseEventArgs e)
-        => SidebarColumn.Width = new GridLength(ExpandedSidebarWidth);
+        => SetSidebarExpanded(true);
 
     private void NavigationRail_MouseLeave(object sender, MouseEventArgs e)
-        => SidebarColumn.Width = new GridLength(CollapsedSidebarWidth);
+        => SetSidebarExpanded(false);
+
+    private void SetSidebarExpanded(bool expanded)
+    {
+        if (_isSidebarExpanded == expanded)
+            return;
+
+        _isSidebarExpanded = expanded;
+        if (expanded)
+            NavigationContent.Visibility = Visibility.Visible;
+
+        var closedOffset = FlowDirection == FlowDirection.RightToLeft
+            ? ExpandedSidebarWidth - CollapsedSidebarWidth
+            : -(ExpandedSidebarWidth - CollapsedSidebarWidth);
+        var animation = new DoubleAnimation(
+            expanded ? 0 : closedOffset,
+            TimeSpan.FromMilliseconds(230))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        };
+
+        if (!expanded)
+        {
+            animation.Completed += (_, _) =>
+            {
+                if (!_isSidebarExpanded)
+                    NavigationContent.Visibility = Visibility.Collapsed;
+            };
+        }
+
+        NavigationRailTransform.BeginAnimation(TranslateTransform.XProperty, animation);
+    }
+
+    private void UpdateSidebarDirection()
+    {
+        var isRightToLeft = FlowDirection == FlowDirection.RightToLeft;
+        NavigationRail.HorizontalAlignment = isRightToLeft ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+        NavigationRailTransform.BeginAnimation(TranslateTransform.XProperty, null);
+        NavigationRailTransform.X = _isSidebarExpanded
+            ? 0
+            : isRightToLeft
+                ? ExpandedSidebarWidth - CollapsedSidebarWidth
+                : -(ExpandedSidebarWidth - CollapsedSidebarWidth);
+        NavigationContent.Visibility = _isSidebarExpanded ? Visibility.Visible : Visibility.Collapsed;
+    }
 
     private DashboardView GetOrCreateDashboardView()
     {

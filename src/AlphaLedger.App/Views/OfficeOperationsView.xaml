@@ -77,8 +77,11 @@
                     <Border Style="{StaticResource ModernPanelStyle}" Margin="0,14,0,0" Background="#F8FCFD">
                         <StackPanel>
                             <TextBlock Text="إجراءات العملية المحددة" FontSize="15" FontWeight="Bold" Foreground="#174B63"/>
-                            <TextBlock Text="أنشئ الرسوم أو حمّل مطالبة PDF مكتملة من بيانات العملية." TextWrapping="Wrap" Foreground="#64748B" Margin="0,5,0,12"/>
                             <Button Content="▣ إصدار مطالبة PDF" Command="{Binding ExportClaimPdfCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,0,8"/>
+                            <StackPanel Visibility="{Binding LastGeneratedClaimPath, Converter={StaticResource NullToVisibilityConverter}}" Margin="0,0,0,10">
+                                <Button Content="فتح المطالبة PDF" Command="{Binding OpenGeneratedClaimCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6"/>
+                                <Button Content="فتح مكانها على الهارد" Command="{Binding OpenGeneratedClaimFolderCommand}" Style="{StaticResource SecondaryButtonStyle}"/>
+                            </StackPanel>
                             <WrapPanel><Button Content="إنشاء رسم" Command="{Binding CreateFeeFromOperationCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0"/><Button Content="تعديل المحددة" Command="{Binding EditOperationCommand}" Style="{StaticResource SecondaryButtonStyle}"/></WrapPanel>
                         </StackPanel>
                     </Border>

@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Navigation;
 using AlphaLedger.App.Localization;
 using AlphaLedger.App.Services;
@@ -39,10 +41,22 @@ public partial class PasswordGateWindow : Window
             TitleText.Text = LocalizationService.Instance.GetString("AppLockSetupTitle");
             SubtitleText.Text = LocalizationService.Instance.GetString("AppLockSetupSubtitle");
             ConfirmPanel.Visibility = Visibility.Visible;
+            PasswordHint.Visibility = Visibility.Visible;
             ContinueButton.Content = LocalizationService.Instance.GetString("AppLockSetupButton");
         }
 
-        Loaded += (_, _) => PasswordInput.Focus();
+    }
+
+    private void Window_Loaded(object sender, RoutedEventArgs e)
+    {
+        PasswordInput.Focus();
+        LoginCard.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260)));
+        LoginCardTranslation.BeginAnimation(
+            TranslateTransform.YProperty,
+            new DoubleAnimation(14, 0, TimeSpan.FromMilliseconds(260))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            });
     }
 
     private async void ContinueButton_Click(object sender, RoutedEventArgs e)

@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
 using AlphaLedger.App.Localization;
 using AlphaLedger.App.Services;
@@ -99,6 +100,7 @@ public partial class OfficeOperationsViewModel : ObservableObject
     [ObservableProperty] private string? _notes;
 
     [ObservableProperty] private OfficeOperation? _selectedItem;
+    [ObservableProperty] private string? _lastGeneratedClaimPath;
     [ObservableProperty] private bool _isEditMode;
     [ObservableProperty] private Guid _editingId;
 
@@ -479,7 +481,7 @@ public partial class OfficeOperationsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    public void ExportClaimPdf()
+    public async Task ExportClaimPdfAsync()
     {
         if (SelectedItem is null)
         {
@@ -500,22 +502,87 @@ public partial class OfficeOperationsViewModel : ObservableObject
             return;
         }
 
-        var safeName = string.Concat(company.DisplayName.Select(character =>
-            Path.GetInvalidFileNameChars().Contains(character) ? '_' : character));
-        var path = _dialogs.SavePdf($"مطالبة-{safeName}-{DateTime.Today:yyyyMMdd}.pdf");
-        if (string.IsNullOrWhiteSpace(path))
-            return;
-
         try
         {
+            LastGeneratedClaimPath = null;
+            var folder = await _archiveService.GetCategoryFolderAsync(
+                company.Id,
+                company.Code,
+                10,
+                SelectedItem.FiscalYearId);
+            var safeCompanyName = SafeFileSegment(company.DisplayName);
+            var safeServiceName = SafeFileSegment(SelectedItem.ServiceCategory);
+            var fileName = $"مطالبة-{safeCompanyName}-{safeServiceName}-{DateTime.Today:yyyyMMdd}.pdf";
+            var path = GetAvailableFilePath(folder, fileName);
             _claimPdf.Export(path, company, SelectedItem);
+            LastGeneratedClaimPath = path;
             StatusMessage = "تم تصدير مطالبة العملية بصيغة PDF.";
-            _dialogs.Info(StatusMessage);
         }
         catch (Exception ex)
         {
-            _dialogs.Error($"تعذر إنشاء ملف المطالبة: {ex.Message}");
+            _dialogs.Error($"تعذر إنشاء ملف المطالبة: {ex.GetBaseException().Message}");
         }
+    }
+
+    [RelayCommand]
+    public void OpenGeneratedClaim()
+    {
+        if (string.IsNullOrWhiteSpace(LastGeneratedClaimPath) || !File.Exists(LastGeneratedClaimPath))
+        {
+            _dialogs.Warning("لم يتم العثور على ملف المطالبة.");
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(LastGeneratedClaimPath) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            _dialogs.Error($"تعذر فتح ملف المطالبة: {ex.GetBaseException().Message}");
+        }
+    }
+
+    [RelayCommand]
+    public void OpenGeneratedClaimFolder()
+    {
+        var folder = string.IsNullOrWhiteSpace(LastGeneratedClaimPath)
+            ? null
+            : Path.GetDirectoryName(LastGeneratedClaimPath);
+        try
+        {
+            ShellService.OpenFolder(folder);
+        }
+        catch (Exception ex)
+        {
+            _dialogs.Error($"تعذر فتح مجلد المطالبة: {ex.GetBaseException().Message}");
+        }
+    }
+
+    private static string SafeFileSegment(string value)
+    {
+        var safeValue = string.Concat(value.Select(character =>
+            Path.GetInvalidFileNameChars().Contains(character) ? '_' : character)).Trim(' ', '.');
+        return string.IsNullOrWhiteSpace(safeValue) ? "عملية" : safeValue;
+    }
+
+    private static string GetAvailableFilePath(string folder, string fileName)
+    {
+        Directory.CreateDirectory(folder);
+        var path = Path.Combine(folder, fileName);
+        if (!File.Exists(path))
+            return path;
+
+        var name = Path.GetFileNameWithoutExtension(fileName);
+        var extension = Path.GetExtension(fileName);
+        var suffix = 2;
+        do
+        {
+            path = Path.Combine(folder, $"{name} ({suffix++}){extension}");
+        }
+        while (File.Exists(path));
+
+        return path;
     }
 
     [RelayCommand]
@@ -624,6 +691,8 @@ public partial class OfficeOperationsViewModel : ObservableObject
         foreach (var option in FilterStatusOptions)
             option.Label = option.Value is OperationStatus status ? GetStatusText(status) : Text("CommonAll");
     }
+
+    partial void OnSelectedItemChanged(OfficeOperation? value) => LastGeneratedClaimPath = null;
 
     private string GetStatusText(OperationStatus status) => status switch
     {
