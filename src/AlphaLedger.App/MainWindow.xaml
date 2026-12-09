@@ -90,12 +90,10 @@
         </Border>
 
         <!-- 2. Main Content Area (Sidebar + Workspace) -->
-        <Grid Grid.Row="1">
+        <Grid Grid.Row="1" x:Name="MainContentLayout" FlowDirection="LeftToRight">
             <Grid.ColumnDefinitions>
-                <!-- Right Navigation Sidebar -->
-                <ColumnDefinition x:Name="SidebarColumn" Width="12"/>
-                <!-- Workspace Tabbed Content Area -->
-                <ColumnDefinition Width="*"/>
+            <ColumnDefinition x:Name="LeftContentColumn" Width="12"/>
+            <ColumnDefinition x:Name="RightContentColumn" Width="*"/>
             </Grid.ColumnDefinitions>
 
             <!-- Navigation Sidebar -->
@@ -105,7 +103,8 @@
                 <Border.RenderTransform>
                     <TranslateTransform x:Name="NavigationRailTransform" X="-224"/>
                 </Border.RenderTransform>
-                <DockPanel x:Name="NavigationContent" LastChildFill="True" Visibility="Collapsed">
+                <DockPanel x:Name="NavigationContent" LastChildFill="True" Visibility="Collapsed"
+                           FlowDirection="{loc:FlowDirection}" loc:LocalizationExtensions.BindFlowDirection="True">
                     <!-- Footer of sidebar (System Info) -->
                     <Border DockPanel.Dock="Bottom" Background="#142846" Padding="12,10">
                         <StackPanel>
@@ -153,7 +152,8 @@
             </Border>
 
             <!-- Active workspace screen -->
-            <Grid Grid.Column="1" Background="#F4F6F8">
+            <Grid x:Name="ActiveWorkspace" Grid.Column="1" Background="#F4F6F8"
+                FlowDirection="{loc:FlowDirection}" loc:LocalizationExtensions.BindFlowDirection="True">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>

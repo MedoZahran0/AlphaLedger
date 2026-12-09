@@ -40,6 +40,7 @@ public partial class MainWindow : Window
 
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
+        UpdateSidebarDirection();
         await _viewModel.InitializeAsync();
         ShowScreen("dashboard", LocalizationService.Instance.GetString("NavDashboard"), NavDashboard, GetOrCreateDashboardView);
     }
@@ -59,7 +60,7 @@ public partial class MainWindow : Window
         if (expanded)
             NavigationContent.Visibility = Visibility.Visible;
 
-        var closedOffset = FlowDirection == FlowDirection.RightToLeft
+        var closedOffset = LocalizationService.Instance.GetFlowDirection() == FlowDirection.RightToLeft
             ? ExpandedSidebarWidth - CollapsedSidebarWidth
             : -(ExpandedSidebarWidth - CollapsedSidebarWidth);
         var animation = new DoubleAnimation(
@@ -83,8 +84,15 @@ public partial class MainWindow : Window
 
     private void UpdateSidebarDirection()
     {
-        var isRightToLeft = FlowDirection == FlowDirection.RightToLeft;
+        var isRightToLeft = LocalizationService.Instance.GetFlowDirection() == FlowDirection.RightToLeft;
         NavigationRail.HorizontalAlignment = isRightToLeft ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+        LeftContentColumn.Width = isRightToLeft
+            ? new GridLength(1, GridUnitType.Star)
+            : new GridLength(CollapsedSidebarWidth);
+        RightContentColumn.Width = isRightToLeft
+            ? new GridLength(CollapsedSidebarWidth)
+            : new GridLength(1, GridUnitType.Star);
+        Grid.SetColumn(ActiveWorkspace, isRightToLeft ? 0 : 1);
         NavigationRailTransform.BeginAnimation(TranslateTransform.XProperty, null);
         NavigationRailTransform.X = _isSidebarExpanded
             ? 0
