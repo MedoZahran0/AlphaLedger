@@ -82,7 +82,7 @@ public partial class CompanyProfileViewModel : ObservableObject
     public event Action<Guid, Guid?>? OpenOperationsRequested;
     public event Action<Guid, Guid?>? OpenTaxReturnsRequested;
     public event Action<Guid>? OpenArchiveRequested;
-    public event Action<Guid, Guid?>? AddFeeRequested;
+    public event Action<Guid, Guid?, Guid?, string?>? AddFeeRequested;
     public event Action<Guid>? OpenFiscalYearsRequested;
     public event Action? EditCompanyRequested;
 
@@ -93,7 +93,20 @@ public partial class CompanyProfileViewModel : ObservableObject
     public void AddFee()
     {
         if (Company is not null)
-            AddFeeRequested?.Invoke(Company.Id, SelectedFiscalYear?.Id);
+            AddFeeRequested?.Invoke(Company.Id, SelectedFiscalYear?.Id, null, null);
+    }
+
+    [RelayCommand]
+    public void AddFeeFromOperation(OfficeOperation? operation)
+    {
+        if (Company is null || operation is null || operation.CompanyId != Company.Id)
+            return;
+
+        AddFeeRequested?.Invoke(
+            Company.Id,
+            operation.FiscalYearId ?? SelectedFiscalYear?.Id,
+            operation.Id,
+            operation.Description);
     }
 
     [RelayCommand]
