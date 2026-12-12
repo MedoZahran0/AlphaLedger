@@ -378,26 +378,31 @@ public partial class CompanyProfileViewModel : ObservableObject
             .ToArray();
         var payableFeeIds = payableFees.Select(fee => fee.Id).ToHashSet();
         TotalAgreedFees = payableFees.Sum(fee => fee.Amount);
-        TotalCollections = collections
-            .Where(collection => !collection.IsReversed &&
-                collection.FeeId.HasValue &&
-                payableFeeIds.Contains(collection.FeeId.Value))
-            .Sum(collection => collection.AmountReceived);
+        // Keep legacy company-level receipts in the account balance even when older records
+        // were not allocated to a specific fee. New collections remain fee-linked by the service.
+        TotalCollections = collections.Where(collection => !collection.IsReversed).Sum(collection => collection.AmountReceived);
         OutstandingBalance = TotalAgreedFees - TotalCollections;
 
-        var currencySummaries = payableFees
+        var feeTotalsByCurrency = payableFees
             .GroupBy(fee => string.IsNullOrWhiteSpace(fee.Currency) ? "EGP" : fee.Currency, StringComparer.OrdinalIgnoreCase)
-            .Select(group =>
-            {
-                var feeIds = group.Select(fee => fee.Id).ToHashSet();
-                var collected = collections
-                    .Where(collection => !collection.IsReversed && collection.FeeId.HasValue && feeIds.Contains(collection.FeeId.Value))
-                    .Sum(collection => collection.AmountReceived);
-                var agreed = group.Sum(fee => fee.Amount);
-                return (Currency: group.Key, Agreed: agreed, Collected: collected, Outstanding: agreed - collected);
-            })
-            .OrderBy(item => item.Currency)
-            .ToArray();
+            .ToDictionary(group => group.Key, group => group.Sum(fee => fee.Amount), StringComparer.OrdinalIgnoreCase);
+        var collectionTotalsByCurrency = collections
+            .Where(collection => !collection.IsReversed)
+            .GroupBy(collection =>
+                collection.FeeId is Guid feeId && feesById.TryGetValue(feeId, out var linkedFee) &&
+                !string.IsNullOrWhiteSpace(linkedFee.Currency)
+                    ? linkedFee.Currency
+                    : "EGP", StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key, group => group.Sum(collection => collection.AmountReceived), StringComparer.OrdinalIgnoreCase);
+        var currencyKeys = feeTotalsByCurrency.Keys
+            .Union(collectionTotalsByCurrency.Keys, StringComparer.OrdinalIgnoreCase)
+            .OrderBy(currency => currency, StringComparer.OrdinalIgnoreCase);
+        var currencySummaries = currencyKeys.Select(currency =>
+        {
+            var agreed = feeTotalsByCurrency.GetValueOrDefault(currency);
+            var collected = collectionTotalsByCurrency.GetValueOrDefault(currency);
+            return (Currency: currency, Agreed: agreed, Collected: collected, Outstanding: agreed - collected);
+        }).ToArray();
         TotalAgreedFeesDisplay = string.Join("  |  ", currencySummaries.Select(item => $"{item.Agreed:N2} {item.Currency}"));
         TotalCollectionsDisplay = string.Join("  |  ", currencySummaries.Select(item => $"{item.Collected:N2} {item.Currency}"));
         OutstandingBalanceDisplay = string.Join("  |  ", currencySummaries.Select(item => $"{item.Outstanding:N2} {item.Currency}"));
@@ -417,16 +422,21 @@ public partial class CompanyProfileViewModel : ObservableObject
                 0m));
         }
 
-        foreach (var collection in collections.Where(item => item.FeeId.HasValue && payableFeeIds.Contains(item.FeeId.Value)))
+        foreach (var collection in collections)
         {
-            var fee = feesById[collection.FeeId!.Value];
+            Fee? linkedFee = null;
+            if (collection.FeeId is Guid feeId && feesById.TryGetValue(feeId, out var existingFee))
+                linkedFee = existingFee;
+            if (linkedFee is not null && !payableFeeIds.Contains(linkedFee.Id))
+                continue;
+
             statementItems.Add((
                 collection.CollectionDate,
                 collection.IsReversed ? 2 : 1,
                 collection.IsReversed ? Text("AccountStatementReversal") : Text("AccountStatementCollection"),
-                fee.Description,
+                linkedFee?.Description ?? Text("AccountStatementUnallocatedCollection"),
                 collection.ReceiptNumber,
-                fee.Currency,
+                string.IsNullOrWhiteSpace(linkedFee?.Currency) ? "EGP" : linkedFee.Currency,
                 collection.IsReversed ? collection.AmountReceived : 0m,
                 collection.IsReversed ? 0m : collection.AmountReceived));
         }
