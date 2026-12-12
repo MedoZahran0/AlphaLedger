@@ -125,7 +125,7 @@ public sealed class WindowsDialogService
             FontFamily = new System.Windows.Media.FontFamily("Segoe UI"),
             FontSize = 10
         };
-        document.Blocks.Add(new Paragraph(new Run("كشف حساب شركة"))
+        document.Blocks.Add(new Paragraph(new Run(localization.GetString("AccountStatementTitle")))
         {
             FontSize = 20,
             FontWeight = FontWeights.Bold,
@@ -146,7 +146,7 @@ public sealed class WindowsDialogService
 
         var group = new TableRowGroup();
         var header = new TableRow { Background = System.Windows.Media.Brushes.LightGray };
-        foreach (var heading in new[] { "التاريخ", "النوع", "البيان", "المرجع", "العملة", "مدين", "دائن", "الرصيد" })
+        foreach (var heading in new[] { localization.GetString("AccountStatementDate"), localization.GetString("AccountStatementType"), localization.GetString("AccountStatementDescription"), localization.GetString("AccountStatementReference"), localization.GetString("AccountStatementCurrency"), localization.GetString("AccountStatementDebit"), localization.GetString("AccountStatementCredit"), localization.GetString("AccountStatementBalance") })
             header.Cells.Add(new TableCell(new Paragraph(new Run(heading)) { FontWeight = FontWeights.Bold, Margin = new Thickness(3) }));
         group.Rows.Add(header);
 
@@ -186,7 +186,7 @@ public sealed class WindowsDialogService
             });
         }
 
-        printDialog.PrintDocument(((IDocumentPaginatorSource)document).DocumentPaginator, "كشف حساب شركة");
+        printDialog.PrintDocument(((IDocumentPaginatorSource)document).DocumentPaginator, localization.GetString("AccountStatementTitle"));
     }
 
     private static void Show(string message, string title, MessageBoxImage image, MessageBoxButton buttons)
