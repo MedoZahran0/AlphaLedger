@@ -76,6 +76,7 @@ public partial class CompanyProfileViewModel : ObservableObject
     public ObservableCollection<TaxReturn> TaxReturns { get; } = [];
     public ObservableCollection<Fee> Fees { get; } = [];
     public ObservableCollection<Collection> Collections { get; } = [];
+    public ObservableCollection<CompanyAccountEntry> AccountStatement { get; } = [];
     public ObservableCollection<CompanyPortalAccount> PortalAccounts { get; } = [];
     public event Action<Guid, Guid?>? OpenFinancialsRequested;
     public event Action<Guid, Guid?>? OpenOperationsRequested;
@@ -367,6 +368,69 @@ public partial class CompanyProfileViewModel : ObservableObject
                 payableFeeIds.Contains(collection.FeeId.Value))
             .Sum(collection => collection.AmountReceived);
         OutstandingBalance = TotalAgreedFees - TotalCollections;
+
+        AccountStatement.Clear();
+        var statementItems = new List<(DateOnly Date, int Order, string Type, string Description, string? Reference, decimal Debit, decimal Credit)>();
+        foreach (var fee in payableFees)
+        {
+            statementItems.Add((
+                fee.FeeDate,
+                0,
+                Text("DashboardTotalFees"),
+                fee.Description,
+                fee.Operation?.Description,
+                fee.Amount,
+                0m));
+        }
+
+        foreach (var collection in collections.Where(item => item.FeeId.HasValue && payableFeeIds.Contains(item.FeeId.Value)))
+        {
+            var fee = feesById[collection.FeeId!.Value];
+            statementItems.Add((
+                collection.CollectionDate,
+                collection.IsReversed ? 2 : 1,
+                collection.IsReversed ? Text("CollectionStatusReversed") : Text("CollectionHistoryTitle"),
+                fee.Description,
+                collection.ReceiptNumber,
+                collection.IsReversed ? collection.AmountReceived : 0m,
+                collection.IsReversed ? 0m : collection.AmountReceived));
+        }
+
+        var runningBalance = 0m;
+        foreach (var item in statementItems.OrderBy(item => item.Date).ThenBy(item => item.Order))
+        {
+            runningBalance += item.Debit - item.Credit;
+            AccountStatement.Add(new CompanyAccountEntry
+            {
+                Date = item.Date,
+                Type = item.Type,
+                Description = item.Description,
+                Reference = item.Reference ?? string.Empty,
+                Debit = item.Debit,
+                Credit = item.Credit,
+                Balance = runningBalance
+            });
+        }
+    }
+
+    [RelayCommand]
+    public void PrintAccountStatement()
+    {
+        if (Company is null || AccountStatement.Count == 0)
+        {
+            _dialogs.Warning(Text("CommonNoData"));
+            return;
+        }
+
+        var entries = AccountStatement
+            .Select(item => (item.Date, item.Type, item.Description, item.Reference, item.Debit, item.Credit, item.Balance))
+            .ToArray();
+        _dialogs.PrintCompanyAccountStatement(
+            Company.DisplayName,
+            entries,
+            TotalAgreedFees,
+            TotalCollections,
+            OutstandingBalance);
     }
 
     [RelayCommand]
@@ -426,4 +490,16 @@ public partial class CompanyProfileViewModel : ObservableObject
     }
 
     private static string Text(string key) => LocalizationService.Instance.GetString(key);
+}
+
+
+public sealed class CompanyAccountEntry
+{
+    public DateOnly Date { get; init; }
+    public string Type { get; init; } = string.Empty;
+    public string Description { get; init; } = string.Empty;
+    public string Reference { get; init; } = string.Empty;
+    public decimal Debit { get; init; }
+    public decimal Credit { get; init; }
+    public decimal Balance { get; init; }
 }
