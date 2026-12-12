@@ -33,7 +33,6 @@ public partial class PortalBrowserView : UserControl
     private bool _eventsAttached;
     private bool _extensionChangeSubscribed;
     private readonly SemaphoreSlim _extensionSyncGate = new(1, 1);
-    private readonly HashSet<string> _autoLoginAttemptedUrls = new(StringComparer.OrdinalIgnoreCase);
     private Uri? _homeUri;
 
     private static Task<CoreWebView2Environment>? _environmentTask;
@@ -287,7 +286,6 @@ public partial class PortalBrowserView : UserControl
         }
 
         _homeUri = uri;
-        _autoLoginAttemptedUrls.Clear();
         Browser.CoreWebView2?.Navigate(uri.AbsoluteUri);
     }
 
@@ -434,108 +432,15 @@ public partial class PortalBrowserView : UserControl
         StatusText.Text = LocalizationService.Instance.GetString("PortalConnecting");
     }
 
-    private async void OnNavigationCompleted(object? sender, CoreWebView2NavigationCompletedEventArgs eventArgs)
+    private void OnNavigationCompleted(object? sender, CoreWebView2NavigationCompletedEventArgs eventArgs)
     {
-        if (!eventArgs.IsSuccess)
-        {
-            StatusText.Text = LocalizationService.Instance.GetString("PortalNavigationFailed");
-            return;
-        }
-
-        if (string.IsNullOrWhiteSpace(PortalUsername) || string.IsNullOrWhiteSpace(PortalPassword))
-        {
-            StatusText.Text = LocalizationService.Instance.GetString("PortalReady");
-            return;
-        }
-
-        if (!Uri.TryCreate(eventArgs.Uri, UriKind.Absolute, out var currentUri)
-            || currentUri.Scheme != Uri.UriSchemeHttps
-            || _homeUri is null
-            || !(string.Equals(currentUri.Host, _homeUri.Host, StringComparison.OrdinalIgnoreCase)
-                || currentUri.Host.EndsWith("." + _homeUri.Host, StringComparison.OrdinalIgnoreCase)))
-        {
-            // Never send saved credentials to an unrelated identity provider or
-            // a third-party redirect. Add an explicit trusted auth host setting
-            // if a portal uses a separate sign-in domain.
-            StatusText.Text = LocalizationService.Instance.GetString("PortalReady");
-            return;
-        }
-
-        if (!_autoLoginAttemptedUrls.Add(currentUri.AbsoluteUri))
-        {
-            StatusText.Text = LocalizationService.Instance.GetString("PortalConnecting");
-            return;
-        }
-
-        try
-        {
-            var user = System.Text.Json.JsonSerializer.Serialize(PortalUsername);
-            var pass = System.Text.Json.JsonSerializer.Serialize(PortalPassword);
-            var script = $@"
-(async function() {{
-  const username = {user};
-  const password = {pass};
-  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-  const visible = el => !!(el && (el.offsetWidth || el.offsetHeight || el.getClientRects().length));
-  const nativeSet = (el, value) => {{
-    const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
-    const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
-    if (setter) setter.call(el, value); else el.value = value;
-    el.dispatchEvent(new Event('input', {{ bubbles: true }}));
-    el.dispatchEvent(new Event('change', {{ bubbles: true }}));
-  }};
-
-  for (let attempt = 0; attempt < 60; attempt++) {{
-    const inputs = Array.from(document.querySelectorAll('input')).filter(visible);
-    const passwordInput = inputs.find(el => (el.type || '').toLowerCase() === 'password');
-    const usernameInput = inputs.find(el => {{
-      if (el === passwordInput || ['hidden','submit','button','checkbox','radio','search'].includes((el.type || '').toLowerCase())) return false;
-      const hint = [el.name, el.id, el.autocomplete, el.getAttribute('aria-label'), el.placeholder].join(' ').toLowerCase();
-      return el.autocomplete === 'username'
-        || /user|login|email|e-mail|account|tax.?id|username/.test(hint)
-        || ['text','email','tel'].includes((el.type || '').toLowerCase());
-    }});
-
-    if (usernameInput && passwordInput && !usernameInput.disabled && !passwordInput.disabled) {{
-      nativeSet(usernameInput, username);
-      nativeSet(passwordInput, password);
-
-      const form = passwordInput.form || usernameInput.form;
-      const submit = (form || document).querySelector('button[type="submit"], input[type="submit"], button:not([type])');
-      if (submit && !submit.disabled) {{
-        submit.click();
-        return 'SUBMITTED';
-      }}
-      if (form && typeof form.requestSubmit === 'function') {{
-        form.requestSubmit();
-        return 'SUBMITTED';
-      }}
-      return 'FIELDS_FILLED_NO_SUBMIT';
-    }}
-    await sleep(250);
-  }}
-  return 'LOGIN_FORM_NOT_FOUND';
-}})();";
-            var result = await Browser.CoreWebView2!.ExecuteScriptAsync(script);
-            if (result.Contains("SUBMITTED", StringComparison.Ordinal))
-            {
-                StatusText.Text = LocalizationService.Instance.GetString("PortalConnecting");
-                return;
-            }
-
-            if (result.Contains("FIELDS_FILLED_NO_SUBMIT", StringComparison.Ordinal))
-            {
-                StatusText.Text = LocalizationService.Instance.GetString("PortalLoginNeedsReview");
-                return;
-            }
-
-            StatusText.Text = LocalizationService.Instance.GetString("PortalReady");
-        }
-        catch (Exception ex)
-        {
-            LogExtensionError("Automatic portal sign-in failed", ex);
-            StatusText.Text = LocalizationService.Instance.GetString("PortalLoginNeedsReview");
-        }
+        // Authentication is intentionally session-based. WebView2 uses the
+        // persistent user-data profile under %LOCALAPPDATA%\\AlphaLedger\\WebView2,
+        // so portal cookies survive closing and reopening Alpha Ledger.
+        // Do not inject credentials, auto-submit forms, or clear site data here.
+        StatusText.Text = eventArgs.IsSuccess
+            ? LocalizationService.Instance.GetString("PortalSessionReady")
+            : LocalizationService.Instance.GetString("PortalNavigationFailed");
     }
 
     private static bool TryGetHttpsUri(string address, out Uri uri)
