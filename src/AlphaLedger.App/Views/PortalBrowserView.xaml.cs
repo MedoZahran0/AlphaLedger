@@ -1,12 +1,11 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
-using System.Text.Json;
-using Microsoft.Win32;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using AlphaLedger.App.Localization;
+using AlphaLedger.App.Services;
 using Microsoft.Web.WebView2.Core;
 
 namespace AlphaLedger.App.Views;
@@ -119,6 +118,8 @@ public partial class PortalBrowserView : UserControl
                     await Browser.EnsureCoreWebView2Async(environment);
             }
 
+            await SyncBrowserExtensionsAsync();
+
             AttachCoreWebView2Events();
 
             _isInitialized = true;
@@ -130,6 +131,7 @@ public partial class PortalBrowserView : UserControl
             // environment instance). In that case CoreWebView2 is usable.
             if (Browser.CoreWebView2 is not null)
             {
+                await SyncBrowserExtensionsAsync();
                 AttachCoreWebView2Events();
                 _isInitialized = true;
                 NavigateToConfiguredPortal();
@@ -270,107 +272,43 @@ public partial class PortalBrowserView : UserControl
 
     private void Refresh_Click(object sender, RoutedEventArgs eventArgs) => Browser.CoreWebView2?.Reload();
 
-    private async void AddExtension_Click(object sender, RoutedEventArgs eventArgs)
+    private async Task SyncBrowserExtensionsAsync()
     {
-        if (Browser.CoreWebView2 is null)
-        {
-            ShowPortalMessage("PortalExtensionsNotReady", MessageBoxImage.Information);
+        var profile = Browser.CoreWebView2?.Profile;
+        if (profile is null)
             return;
+
+        var configured = BrowserExtensionStore.Load()
+            .Where(entry => Directory.Exists(entry.FolderPath)
+                && File.Exists(Path.Combine(entry.FolderPath, "manifest.json")))
+            .ToList();
+        var installed = await profile.GetBrowserExtensionsAsync();
+
+        foreach (var extension in installed)
+        {
+            var matchingEntry = configured.FirstOrDefault(entry =>
+                string.Equals(entry.Name, extension.Name, StringComparison.OrdinalIgnoreCase));
+            if (matchingEntry is null)
+                await extension.RemoveAsync();
+            else
+                await extension.EnableAsync(matchingEntry.IsEnabled);
         }
 
-        var dialog = new OpenFolderDialog
+        installed = await profile.GetBrowserExtensionsAsync();
+        foreach (var entry in configured.Where(item => item.IsEnabled))
         {
-            Title = LocalizationService.Instance.GetString("PortalExtensionsChooseFolder"),
-            Multiselect = false
-        };
+            if (installed.Any(extension =>
+                    string.Equals(extension.Name, entry.Name, StringComparison.OrdinalIgnoreCase)))
+                continue;
 
-        if (dialog.ShowDialog(Window.GetWindow(this)) != true)
-            return;
-
-        var sourceFolder = dialog.FolderName;
-        var manifestPath = Path.Combine(sourceFolder, "manifest.json");
-        if (!File.Exists(manifestPath))
-        {
-            ShowPortalMessage("PortalExtensionsManifestMissing", MessageBoxImage.Warning);
-            return;
-        }
-
-        if (MessageBox.Show(
-                LocalizationService.Instance.GetString("PortalExtensionsTrustWarning"),
-                LocalizationService.Instance.GetString("PortalExtensionsButton"),
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning,
-                MessageBoxResult.No) != MessageBoxResult.Yes)
-            return;
-
-        string? installedFolder = null;
-        try
-        {
-            var extensionRoot = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "AlphaLedger", "BrowserExtensions");
-            Directory.CreateDirectory(extensionRoot);
-
-            var folderName = Path.GetFileName(sourceFolder.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
-            if (string.IsNullOrWhiteSpace(folderName))
-                folderName = "Extension";
-            installedFolder = Path.Combine(extensionRoot, $"{SanitizeFolderName(folderName)}-{Guid.NewGuid():N}");
-            CopyDirectory(sourceFolder, installedFolder);
-
-            var extension = await Browser.CoreWebView2.Profile.AddBrowserExtensionAsync(installedFolder);
-            StatusText.Text = string.Format(
-                LocalizationService.Instance.GetString("PortalExtensionsInstalledStatus"),
-                extension.Name);
-            MessageBox.Show(
-                string.Format(LocalizationService.Instance.GetString("PortalExtensionsInstalledMessage"), extension.Name),
-                LocalizationService.Instance.GetString("PortalExtensionsButton"),
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
-        }
-        catch (Exception ex)
-        {
-            if (installedFolder is not null)
+            try
             {
-                try { Directory.Delete(installedFolder, recursive: true); } catch { }
+                await profile.AddBrowserExtensionAsync(entry.FolderPath);
             }
-
-            MessageBox.Show(
-                $"{LocalizationService.Instance.GetString("PortalExtensionsInstallFailed")} {ex.Message}",
-                LocalizationService.Instance.GetString("PortalExtensionsButton"),
-                MessageBoxButton.OK,
-                MessageBoxImage.Error);
-        }
-    }
-
-    private void ShowPortalMessage(string resourceKey, MessageBoxImage image)
-    {
-        MessageBox.Show(
-            LocalizationService.Instance.GetString(resourceKey),
-            LocalizationService.Instance.GetString("PortalExtensionsButton"),
-            MessageBoxButton.OK,
-            image);
-    }
-
-    private static string SanitizeFolderName(string value)
-    {
-        foreach (var invalid in Path.GetInvalidFileNameChars())
-            value = value.Replace(invalid, '_');
-        return string.IsNullOrWhiteSpace(value) ? "Extension" : value;
-    }
-
-    private static void CopyDirectory(string source, string destination)
-    {
-        Directory.CreateDirectory(destination);
-        foreach (var file in Directory.EnumerateFiles(source))
-        {
-            var target = Path.Combine(destination, Path.GetFileName(file));
-            File.Copy(file, target, overwrite: false);
-        }
-
-        foreach (var directory in Directory.EnumerateDirectories(source))
-        {
-            var target = Path.Combine(destination, Path.GetFileName(directory));
-            CopyDirectory(directory, target);
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Could not load browser extension '{entry.Name}': {ex}");
+            }
         }
     }
 
