@@ -101,6 +101,90 @@ public sealed class WindowsDialogService
         printDialog.PrintDocument(((IDocumentPaginatorSource)document).DocumentPaginator, title);
     }
 
+    public void PrintCompanyAccountStatement(
+        string companyName,
+        IEnumerable<(DateOnly Date, string Type, string Description, string? Reference, decimal Debit, decimal Credit, decimal Balance)> entries,
+        decimal totalDebit,
+        decimal totalCredit,
+        decimal closingBalance)
+    {
+        var localization = LocalizationService.Instance;
+        var rows = entries.ToArray();
+        if (rows.Length == 0)
+        {
+            Warning(localization.GetString("CommonNoData"));
+            return;
+        }
+
+        var printDialog = new PrintDialog();
+        if (printDialog.ShowDialog() != true)
+            return;
+
+        var document = new FlowDocument
+        {
+            PagePadding = new Thickness(32),
+            ColumnGap = 0,
+            FlowDirection = localization.GetFlowDirection(),
+            FontFamily = new System.Windows.Media.FontFamily("Segoe UI"),
+            FontSize = 10
+        };
+        document.Blocks.Add(new Paragraph(new Run("كشف حساب شركة"))
+        {
+            FontSize = 20,
+            FontWeight = FontWeights.Bold,
+            TextAlignment = TextAlignment.Center,
+            Margin = new Thickness(0, 0, 0, 8)
+        });
+        document.Blocks.Add(new Paragraph(new Run(companyName))
+        {
+            FontSize = 15,
+            FontWeight = FontWeights.SemiBold,
+            TextAlignment = TextAlignment.Center,
+            Margin = new Thickness(0, 0, 0, 16)
+        });
+
+        var table = new Table { CellSpacing = 0 };
+        foreach (var width in new[] { 65d, 70d, 155d, 75d, 80d, 80d, 85d })
+            table.Columns.Add(new TableColumn { Width = new GridLength(width) });
+
+        var group = new TableRowGroup();
+        var header = new TableRow { Background = System.Windows.Media.Brushes.LightGray };
+        foreach (var heading in new[] { "التاريخ", "النوع", "البيان", "المرجع", "مدين", "دائن", "الرصيد" })
+            header.Cells.Add(new TableCell(new Paragraph(new Run(heading)) { FontWeight = FontWeights.Bold, Margin = new Thickness(3) }));
+        group.Rows.Add(header);
+
+        foreach (var entry in rows)
+        {
+            var row = new TableRow();
+            var values = new[]
+            {
+                entry.Date.ToString("dd/MM/yyyy", localization.CurrentCulture),
+                entry.Type,
+                entry.Description,
+                entry.Reference ?? string.Empty,
+                entry.Debit == 0 ? "—" : entry.Debit.ToString("N2", localization.CurrentCulture),
+                entry.Credit == 0 ? "—" : entry.Credit.ToString("N2", localization.CurrentCulture),
+                entry.Balance.ToString("N2", localization.CurrentCulture)
+            };
+            foreach (var value in values)
+                row.Cells.Add(new TableCell(new Paragraph(new Run(value)) { Margin = new Thickness(3) }));
+            group.Rows.Add(row);
+        }
+
+        table.RowGroups.Add(group);
+        document.Blocks.Add(table);
+        document.Blocks.Add(new Paragraph(new Run(
+            $"إجمالي الأتعاب: {totalDebit:N2}    إجمالي التحصيلات: {totalCredit:N2}    الرصيد المستحق: {closingBalance:N2}"))
+        {
+            FontSize = 12,
+            FontWeight = FontWeights.Bold,
+            TextAlignment = TextAlignment.Center,
+            Margin = new Thickness(0, 16, 0, 0)
+        });
+
+        printDialog.PrintDocument(((IDocumentPaginatorSource)document).DocumentPaginator, "كشف حساب شركة");
+    }
+
     private static void Show(string message, string title, MessageBoxImage image, MessageBoxButton buttons)
     {
         var localization = LocalizationService.Instance;
