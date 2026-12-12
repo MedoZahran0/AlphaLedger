@@ -116,7 +116,18 @@
                             <DataGridTextColumn Header="{DynamicResource OperationsTaxPeriod}" Binding="{Binding TaxPeriod}" Width="110"/>
                             <DataGridTextColumn Header="{DynamicResource OperationsDueDate}" Binding="{Binding DueDate, StringFormat='{}{0:d}'}" Width="130"/>
                             <DataGridTextColumn Header="{DynamicResource OperationsStatus}" Binding="{Binding Status, Converter={StaticResource EnumToDisplayConverter}}" Width="150"/>
-                        </DataGrid.Columns>
+                                                    <DataGridTemplateColumn Header="{DynamicResource CompanyProfileAddFee}" Width="Auto">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="{DynamicResource CompanyProfileAddFee}"
+                                                Command="{Binding DataContext.AddFeeFromOperationCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"
+                                                Style="{StaticResource SecondaryButtonStyle}"
+                                                Padding="8,3"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+</DataGrid.Columns>
                     </DataGrid>
                 </Grid>
             </TabItem>
