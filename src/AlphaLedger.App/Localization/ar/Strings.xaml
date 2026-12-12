@@ -746,4 +746,7 @@
     <system:String x:Key="AccountStatementFee">أتعاب</system:String>
     <system:String x:Key="AccountStatementCollection">تحصيل</system:String>
     <system:String x:Key="AccountStatementReversal">عكس تحصيل</system:String>
+    <system:String x:Key="AccountStatementDebitTotal">إجمالي المدين</system:String>
+    <system:String x:Key="AccountStatementCreditTotal">إجمالي الدائن</system:String>
+    <system:String x:Key="AccountStatementClosingBalance">الرصيد الختامي</system:String>
 </ResourceDictionary>
