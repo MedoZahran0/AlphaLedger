@@ -445,7 +445,7 @@
     <system:String x:Key="AppLockSaveFailed">تعذر حفظ كلمة المرور:</system:String>
     <system:String x:Key="AppLockSetupTitle">أنشئ كلمة مرور لـ Alpha Ledger</system:String>
     <system:String x:Key="AppLockShowPassword">إظهار</system:String>
-    <system:String x:Key="AppLockHidePassword">إخفاء</system>
+    <system:String x:Key="AppLockHidePassword">إخفاء</system:String>
     <system:String x:Key="AppLockPasswordHint">4 أحرف على الأقل.</system:String>
     <system:String x:Key="AppLockWorking">جارٍ المعالجة…</system:String>
     <system:String x:Key="AppLockBrandTagline">نظام محاسبي متكامل لإدارة أعمالك وبياناتك بثقة.</system:String>
