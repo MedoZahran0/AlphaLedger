@@ -370,7 +370,7 @@ public partial class CompanyProfileViewModel : ObservableObject
         OutstandingBalance = TotalAgreedFees - TotalCollections;
 
         AccountStatement.Clear();
-        var statementItems = new List<(DateOnly Date, int Order, string Type, string Description, string? Reference, decimal Debit, decimal Credit)>();
+        var statementItems = new List<(DateOnly Date, int Order, string Type, string Description, string? Reference, string Currency, decimal Debit, decimal Credit)>();
         foreach (var fee in payableFees)
         {
             statementItems.Add((
@@ -379,6 +379,7 @@ public partial class CompanyProfileViewModel : ObservableObject
                 Text("DashboardTotalFees"),
                 fee.Description,
                 fee.Operation?.Description,
+                fee.Currency,
                 fee.Amount,
                 0m));
         }
@@ -392,20 +393,24 @@ public partial class CompanyProfileViewModel : ObservableObject
                 collection.IsReversed ? Text("CollectionStatusReversed") : Text("CollectionHistoryTitle"),
                 fee.Description,
                 collection.ReceiptNumber,
+                fee.Currency,
                 collection.IsReversed ? collection.AmountReceived : 0m,
                 collection.IsReversed ? 0m : collection.AmountReceived));
         }
 
-        var runningBalance = 0m;
+        var balancesByCurrency = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
         foreach (var item in statementItems.OrderBy(item => item.Date).ThenBy(item => item.Order))
         {
-            runningBalance += item.Debit - item.Credit;
+            var currency = string.IsNullOrWhiteSpace(item.Currency) ? "EGP" : item.Currency;
+            var runningBalance = balancesByCurrency.GetValueOrDefault(currency) + item.Debit - item.Credit;
+            balancesByCurrency[currency] = runningBalance;
             AccountStatement.Add(new CompanyAccountEntry
             {
                 Date = item.Date,
                 Type = item.Type,
                 Description = item.Description,
                 Reference = item.Reference ?? string.Empty,
+                Currency = currency,
                 Debit = item.Debit,
                 Credit = item.Credit,
                 Balance = runningBalance
@@ -423,14 +428,9 @@ public partial class CompanyProfileViewModel : ObservableObject
         }
 
         var entries = AccountStatement
-            .Select(item => (item.Date, item.Type, item.Description, item.Reference, item.Debit, item.Credit, item.Balance))
+            .Select(item => (item.Date, item.Type, item.Description, item.Reference, item.Currency, item.Debit, item.Credit, item.Balance))
             .ToArray();
-        _dialogs.PrintCompanyAccountStatement(
-            Company.DisplayName,
-            entries,
-            TotalAgreedFees,
-            TotalCollections,
-            OutstandingBalance);
+        _dialogs.PrintCompanyAccountStatement(Company.DisplayName, entries);
     }
 
     [RelayCommand]
@@ -499,6 +499,7 @@ public sealed class CompanyAccountEntry
     public string Type { get; init; } = string.Empty;
     public string Description { get; init; } = string.Empty;
     public string Reference { get; init; } = string.Empty;
+    public string Currency { get; init; } = "EGP";
     public decimal Debit { get; init; }
     public decimal Credit { get; init; }
     public decimal Balance { get; init; }
