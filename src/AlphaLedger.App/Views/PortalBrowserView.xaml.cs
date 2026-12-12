@@ -448,7 +448,7 @@ public partial class PortalBrowserView : UserControl
             return;
         }
 
-        if (!Uri.TryCreate(eventArgs.Uri, UriKind.Absolute, out var currentUri)
+        if (!Uri.TryCreate(Browser.CoreWebView2?.Source, UriKind.Absolute, out var currentUri)
             || currentUri.Scheme != Uri.UriSchemeHttps
             || _homeUri is null
             || !(string.Equals(currentUri.Host, _homeUri.Host, StringComparison.OrdinalIgnoreCase)
