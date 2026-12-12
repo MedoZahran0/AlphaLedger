@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Text.Json;
+using Microsoft.Win32;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -201,9 +203,14 @@ public partial class PortalBrowserView : UserControl
                     "AlphaLedger",
                     "WebView2");
                 Directory.CreateDirectory(userDataFolder);
+                var options = new CoreWebView2EnvironmentOptions
+                {
+                    AreBrowserExtensionsEnabled = true
+                };
                 _environmentTask = CoreWebView2Environment.CreateAsync(
                     browserExecutableFolder: null,
-                    userDataFolder: userDataFolder);
+                    userDataFolder: userDataFolder,
+                    options: options);
             }
             task = _environmentTask;
         }
@@ -262,6 +269,110 @@ public partial class PortalBrowserView : UserControl
     }
 
     private void Refresh_Click(object sender, RoutedEventArgs eventArgs) => Browser.CoreWebView2?.Reload();
+
+    private async void AddExtension_Click(object sender, RoutedEventArgs eventArgs)
+    {
+        if (Browser.CoreWebView2 is null)
+        {
+            ShowPortalMessage("PortalExtensionsNotReady", MessageBoxImage.Information);
+            return;
+        }
+
+        var dialog = new OpenFolderDialog
+        {
+            Title = LocalizationService.Instance.GetString("PortalExtensionsChooseFolder"),
+            Multiselect = false
+        };
+
+        if (dialog.ShowDialog(Window.GetWindow(this)) != true)
+            return;
+
+        var sourceFolder = dialog.FolderName;
+        var manifestPath = Path.Combine(sourceFolder, "manifest.json");
+        if (!File.Exists(manifestPath))
+        {
+            ShowPortalMessage("PortalExtensionsManifestMissing", MessageBoxImage.Warning);
+            return;
+        }
+
+        if (MessageBox.Show(
+                LocalizationService.Instance.GetString("PortalExtensionsTrustWarning"),
+                LocalizationService.Instance.GetString("PortalExtensionsButton"),
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning,
+                MessageBoxResult.No) != MessageBoxResult.Yes)
+            return;
+
+        string? installedFolder = null;
+        try
+        {
+            var extensionRoot = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "AlphaLedger", "BrowserExtensions");
+            Directory.CreateDirectory(extensionRoot);
+
+            var folderName = Path.GetFileName(sourceFolder.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+            if (string.IsNullOrWhiteSpace(folderName))
+                folderName = "Extension";
+            installedFolder = Path.Combine(extensionRoot, $"{SanitizeFolderName(folderName)}-{Guid.NewGuid():N}");
+            CopyDirectory(sourceFolder, installedFolder);
+
+            var extension = await Browser.CoreWebView2.Profile.AddBrowserExtensionAsync(installedFolder);
+            StatusText.Text = string.Format(
+                LocalizationService.Instance.GetString("PortalExtensionsInstalledStatus"),
+                extension.Name);
+            MessageBox.Show(
+                string.Format(LocalizationService.Instance.GetString("PortalExtensionsInstalledMessage"), extension.Name),
+                LocalizationService.Instance.GetString("PortalExtensionsButton"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            if (installedFolder is not null)
+            {
+                try { Directory.Delete(installedFolder, recursive: true); } catch { }
+            }
+
+            MessageBox.Show(
+                $"{LocalizationService.Instance.GetString("PortalExtensionsInstallFailed")} {ex.Message}",
+                LocalizationService.Instance.GetString("PortalExtensionsButton"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
+    }
+
+    private void ShowPortalMessage(string resourceKey, MessageBoxImage image)
+    {
+        MessageBox.Show(
+            LocalizationService.Instance.GetString(resourceKey),
+            LocalizationService.Instance.GetString("PortalExtensionsButton"),
+            MessageBoxButton.OK,
+            image);
+    }
+
+    private static string SanitizeFolderName(string value)
+    {
+        foreach (var invalid in Path.GetInvalidFileNameChars())
+            value = value.Replace(invalid, '_');
+        return string.IsNullOrWhiteSpace(value) ? "Extension" : value;
+    }
+
+    private static void CopyDirectory(string source, string destination)
+    {
+        Directory.CreateDirectory(destination);
+        foreach (var file in Directory.EnumerateFiles(source))
+        {
+            var target = Path.Combine(destination, Path.GetFileName(file));
+            File.Copy(file, target, overwrite: false);
+        }
+
+        foreach (var directory in Directory.EnumerateDirectories(source))
+        {
+            var target = Path.Combine(destination, Path.GetFileName(directory));
+            CopyDirectory(directory, target);
+        }
+    }
 
     private void OnNavigationStarting(object? sender, CoreWebView2NavigationStartingEventArgs eventArgs)
     {
