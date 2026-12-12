@@ -732,4 +732,17 @@
     <system:String x:Key="CompanyProfileManageFinancials">Manage Company Finances</system:String>
     <system:String x:Key="CompanyProfileManageOperations">Manage Operations</system:String>
     <system:String x:Key="CompanyProfileManageTaxReturns">Manage Tax Returns</system:String>
+    <system:String x:Key="AccountStatementTitle">Company Account Statement</system:String>
+    <system:String x:Key="AccountStatementPrint">Print Statement</system:String>
+    <system:String x:Key="AccountStatementDate">Date</system:String>
+    <system:String x:Key="AccountStatementType">Transaction</system:String>
+    <system:String x:Key="AccountStatementDescription">Description</system:String>
+    <system:String x:Key="AccountStatementReference">Reference</system:String>
+    <system:String x:Key="AccountStatementCurrency">Currency</system:String>
+    <system:String x:Key="AccountStatementDebit">Debit</system:String>
+    <system:String x:Key="AccountStatementCredit">Credit</system:String>
+    <system:String x:Key="AccountStatementBalance">Balance</system:String>
+    <system:String x:Key="AccountStatementFee">Fee</system:String>
+    <system:String x:Key="AccountStatementCollection">Collection</system>
+    <system:String x:Key="AccountStatementReversal">Reversed collection</system>
 </ResourceDictionary>
