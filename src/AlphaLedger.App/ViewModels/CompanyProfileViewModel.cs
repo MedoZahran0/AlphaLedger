@@ -61,6 +61,9 @@ public partial class CompanyProfileViewModel : ObservableObject
     [ObservableProperty] private decimal _totalAgreedFees;
     [ObservableProperty] private decimal _totalCollections;
     [ObservableProperty] private decimal _outstandingBalance;
+    [ObservableProperty] private string _totalAgreedFeesDisplay = string.Empty;
+    [ObservableProperty] private string _totalCollectionsDisplay = string.Empty;
+    [ObservableProperty] private string _outstandingBalanceDisplay = string.Empty;
     [ObservableProperty] private CompanyPortalAccount? _selectedPortalAccount;
     [ObservableProperty] private string _portalName = string.Empty;
     [ObservableProperty] private string _portalUrl = string.Empty;
@@ -381,6 +384,23 @@ public partial class CompanyProfileViewModel : ObservableObject
                 payableFeeIds.Contains(collection.FeeId.Value))
             .Sum(collection => collection.AmountReceived);
         OutstandingBalance = TotalAgreedFees - TotalCollections;
+
+        var currencySummaries = payableFees
+            .GroupBy(fee => string.IsNullOrWhiteSpace(fee.Currency) ? "EGP" : fee.Currency, StringComparer.OrdinalIgnoreCase)
+            .Select(group =>
+            {
+                var feeIds = group.Select(fee => fee.Id).ToHashSet();
+                var collected = collections
+                    .Where(collection => !collection.IsReversed && collection.FeeId.HasValue && feeIds.Contains(collection.FeeId.Value))
+                    .Sum(collection => collection.AmountReceived);
+                var agreed = group.Sum(fee => fee.Amount);
+                return (Currency: group.Key, Agreed: agreed, Collected: collected, Outstanding: agreed - collected);
+            })
+            .OrderBy(item => item.Currency)
+            .ToArray();
+        TotalAgreedFeesDisplay = string.Join("  |  ", currencySummaries.Select(item => $"{item.Agreed:N2} {item.Currency}"));
+        TotalCollectionsDisplay = string.Join("  |  ", currencySummaries.Select(item => $"{item.Collected:N2} {item.Currency}"));
+        OutstandingBalanceDisplay = string.Join("  |  ", currencySummaries.Select(item => $"{item.Outstanding:N2} {item.Currency}"));
 
         AccountStatement.Clear();
         var statementItems = new List<(DateOnly Date, int Order, string Type, string Description, string? Reference, string Currency, decimal Debit, decimal Credit)>();
