@@ -670,6 +670,14 @@
     <system:String x:Key="PortalGo">انتقال</system:String>
     <system:String x:Key="PortalOpenExternal">فتح في المتصفح الخارجي</system:String>
     <system:String x:Key="PortalRuntimeUnavailable">بيئة WebView2 غير متاحة. ثبّت WebView2 أو افتح البوابة في المتصفح الخارجي.</system:String>
+    <system:String x:Key="PortalExtensionsButton">إضافة أداة</system:String>
+    <system:String x:Key="PortalExtensionsChooseFolder">اختر مجلد الإضافة الذي يحتوي على manifest.json</system:String>
+    <system:String x:Key="PortalExtensionsNotReady">انتظر حتى يكتمل تحميل المتصفح ثم حاول مرة أخرى.</system:String>
+    <system:String x:Key="PortalExtensionsManifestMissing">المجلد المحدد لا يحتوي على ملف manifest.json صالح.</system:String>
+    <system:String x:Key="PortalExtensionsTrustWarning">تنبيه أمني: الإضافات يمكنها الوصول إلى محتوى المواقع التي تعمل عليها. ثبّت فقط إضافة من مصدر تثق به. هل تريد المتابعة؟</system:String>
+    <system:String x:Key="PortalExtensionsInstalledStatus">تم تثبيت الإضافة: {0}</system:String>
+    <system:String x:Key="PortalExtensionsInstalledMessage">تم تثبيت الإضافة {0} في متصفح Alpha Ledger الداخلي.</system:String>
+    <system:String x:Key="PortalExtensionsInstallFailed">تعذر تثبيت الإضافة:</system:String>
     <system:String x:Key="PortalManualSignIn">سجّل الدخول يدويًا. لا يتجاوز Alpha Ledger تحديات الأمان ولا يرسل معاملات ضريبية.</system:String>
     <system:String x:Key="PortalSelectAccount">اختر حساب بوابة أو أضف حسابًا.</system:String>
     <system:String x:Key="PortalInvalidHttpsUrl">أدخل عنوان HTTPS صالحًا.</system:String>
