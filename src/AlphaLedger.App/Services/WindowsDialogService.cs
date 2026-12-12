@@ -103,10 +103,7 @@ public sealed class WindowsDialogService
 
     public void PrintCompanyAccountStatement(
         string companyName,
-        IEnumerable<(DateOnly Date, string Type, string Description, string? Reference, decimal Debit, decimal Credit, decimal Balance)> entries,
-        decimal totalDebit,
-        decimal totalCredit,
-        decimal closingBalance)
+        IEnumerable<(DateOnly Date, string Type, string Description, string? Reference, string Currency, decimal Debit, decimal Credit, decimal Balance)> entries)
     {
         var localization = LocalizationService.Instance;
         var rows = entries.ToArray();
@@ -144,12 +141,12 @@ public sealed class WindowsDialogService
         });
 
         var table = new Table { CellSpacing = 0 };
-        foreach (var width in new[] { 65d, 70d, 155d, 75d, 80d, 80d, 85d })
+        foreach (var width in new[] { 65d, 65d, 135d, 65d, 45d, 75d, 75d, 85d })
             table.Columns.Add(new TableColumn { Width = new GridLength(width) });
 
         var group = new TableRowGroup();
         var header = new TableRow { Background = System.Windows.Media.Brushes.LightGray };
-        foreach (var heading in new[] { "التاريخ", "النوع", "البيان", "المرجع", "مدين", "دائن", "الرصيد" })
+        foreach (var heading in new[] { "التاريخ", "النوع", "البيان", "المرجع", "العملة", "مدين", "دائن", "الرصيد" })
             header.Cells.Add(new TableCell(new Paragraph(new Run(heading)) { FontWeight = FontWeights.Bold, Margin = new Thickness(3) }));
         group.Rows.Add(header);
 
@@ -162,6 +159,7 @@ public sealed class WindowsDialogService
                 entry.Type,
                 entry.Description,
                 entry.Reference ?? string.Empty,
+                entry.Currency,
                 entry.Debit == 0 ? "—" : entry.Debit.ToString("N2", localization.CurrentCulture),
                 entry.Credit == 0 ? "—" : entry.Credit.ToString("N2", localization.CurrentCulture),
                 entry.Balance.ToString("N2", localization.CurrentCulture)
@@ -173,14 +171,20 @@ public sealed class WindowsDialogService
 
         table.RowGroups.Add(group);
         document.Blocks.Add(table);
-        document.Blocks.Add(new Paragraph(new Run(
-            $"إجمالي الأتعاب: {totalDebit:N2}    إجمالي التحصيلات: {totalCredit:N2}    الرصيد المستحق: {closingBalance:N2}"))
+        foreach (var currencyGroup in rows.GroupBy(item => item.Currency))
         {
-            FontSize = 12,
-            FontWeight = FontWeights.Bold,
-            TextAlignment = TextAlignment.Center,
-            Margin = new Thickness(0, 16, 0, 0)
-        });
+            var last = currencyGroup.OrderBy(item => item.Date).Last();
+            var totalDebit = currencyGroup.Sum(item => item.Debit);
+            var totalCredit = currencyGroup.Sum(item => item.Credit);
+            document.Blocks.Add(new Paragraph(new Run(
+                $"إجمالي {currencyGroup.Key}: مدين {totalDebit:N2}    دائن {totalCredit:N2}    الرصيد {last.Balance:N2}"))
+            {
+                FontSize = 11,
+                FontWeight = FontWeights.Bold,
+                TextAlignment = TextAlignment.Center,
+                Margin = new Thickness(0, 8, 0, 0)
+            });
+        }
 
         printDialog.PrintDocument(((IDocumentPaginatorSource)document).DocumentPaginator, "كشف حساب شركة");
     }
