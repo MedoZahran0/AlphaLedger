@@ -427,9 +427,6 @@ public partial class CompanyProfileViewModel : ObservableObject
             Fee? linkedFee = null;
             if (collection.FeeId is Guid feeId && feesById.TryGetValue(feeId, out var existingFee))
                 linkedFee = existingFee;
-            if (linkedFee is not null && !payableFeeIds.Contains(linkedFee.Id))
-                continue;
-
             statementItems.Add((
                 collection.CollectionDate,
                 collection.IsReversed ? 2 : 1,
