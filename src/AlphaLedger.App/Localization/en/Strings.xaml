@@ -748,4 +748,5 @@
     <system:String x:Key="AccountStatementDebitTotal">Debit total</system:String>
     <system:String x:Key="AccountStatementCreditTotal">Credit total</system>
     <system:String x:Key="AccountStatementClosingBalance">Closing balance</system>
+    <system:String x:Key="AccountStatementNoEntries">No account statement entries are available.</system:String>
 </ResourceDictionary>
