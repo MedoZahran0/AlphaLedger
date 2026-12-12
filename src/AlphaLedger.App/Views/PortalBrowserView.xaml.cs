@@ -126,7 +126,7 @@ public partial class PortalBrowserView : UserControl
                     await Browser.EnsureCoreWebView2Async(environment);
             }
 
-            await SyncBrowserExtensionsAsync();
+            await TrySyncBrowserExtensionsAsync();
 
             AttachCoreWebView2Events();
 
@@ -139,7 +139,7 @@ public partial class PortalBrowserView : UserControl
             // environment instance). In that case CoreWebView2 is usable.
             if (Browser.CoreWebView2 is not null)
             {
-                await SyncBrowserExtensionsAsync();
+                await TrySyncBrowserExtensionsAsync();
                 AttachCoreWebView2Events();
                 _isInitialized = true;
                 NavigateToConfiguredPortal();
@@ -253,6 +253,11 @@ public partial class PortalBrowserView : UserControl
         if (!_isInitialized || Browser.CoreWebView2 is null)
             return;
 
+        await TrySyncBrowserExtensionsAsync();
+    }
+
+    private async Task TrySyncBrowserExtensionsAsync()
+    {
         try
         {
             await SyncBrowserExtensionsAsync();
@@ -314,11 +319,19 @@ public partial class PortalBrowserView : UserControl
             foreach (var removed in BrowserExtensionStore.LoadRemoved())
             {
                 var matches = installed.Where(extension =>
-                    (!string.IsNullOrWhiteSpace(removed.ExtensionId)
-                        && string.Equals(extension.Id, removed.ExtensionId, StringComparison.OrdinalIgnoreCase))
-                    || (string.IsNullOrWhiteSpace(removed.ExtensionId)
-                        && string.Equals(extension.Name, removed.Name, StringComparison.OrdinalIgnoreCase)))
+                    !string.IsNullOrWhiteSpace(removed.ExtensionId)
+                    && string.Equals(extension.Id, removed.ExtensionId, StringComparison.OrdinalIgnoreCase))
                     .ToList();
+
+                // Legacy entries have no saved ID. Only remove by name when
+                // exactly one installed extension can match the old entry.
+                if (string.IsNullOrWhiteSpace(removed.ExtensionId))
+                {
+                    var sameName = installed.Where(extension =>
+                        string.Equals(extension.Name, removed.Name, StringComparison.OrdinalIgnoreCase)).ToList();
+                    if (sameName.Count == 1)
+                        matches = sameName;
+                }
 
                 foreach (var extension in matches)
                 {
@@ -366,10 +379,18 @@ public partial class PortalBrowserView : UserControl
                 if (!entry.IsEnabled)
                     continue;
 
-                var added = await profile.AddBrowserExtensionAsync(entry.FolderPath);
-                entry.ExtensionId = added.Id;
-                installed.Add(added);
-                changed = true;
+                try
+                {
+                    var added = await profile.AddBrowserExtensionAsync(entry.FolderPath);
+                    entry.ExtensionId = added.Id;
+                    installed.Add(added);
+                    changed = true;
+                }
+                catch (Exception ex)
+                {
+                    LogExtensionError($"Could not install browser extension '{entry.Name}'", ex);
+                    StatusText.Text = $"Could not install '{entry.Name}': {ex.Message}";
+                }
             }
 
             if (changed)
