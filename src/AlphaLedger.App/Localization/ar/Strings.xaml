@@ -750,4 +750,5 @@
     <system:String x:Key="AccountStatementCreditTotal">إجمالي الدائن</system:String>
     <system:String x:Key="AccountStatementClosingBalance">الرصيد الختامي</system:String>
     <system:String x:Key="AccountStatementNoEntries">لا توجد حركات متاحة في كشف الحساب.</system:String>
+    <system:String x:Key="AccountStatementUnallocatedCollection">تحصيل غير مخصص لأتعاب</system:String>
 </ResourceDictionary>
