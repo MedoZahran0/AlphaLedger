@@ -743,10 +743,10 @@
     <system:String x:Key="AccountStatementCredit">Credit</system:String>
     <system:String x:Key="AccountStatementBalance">Balance</system:String>
     <system:String x:Key="AccountStatementFee">Fee</system:String>
-    <system:String x:Key="AccountStatementCollection">Collection</system>
-    <system:String x:Key="AccountStatementReversal">Reversed collection</system>
+    <system:String x:Key="AccountStatementCollection">Collection</system:String>
+    <system:String x:Key="AccountStatementReversal">Reversed collection</system:String>
     <system:String x:Key="AccountStatementDebitTotal">Debit total</system:String>
-    <system:String x:Key="AccountStatementCreditTotal">Credit total</system>
-    <system:String x:Key="AccountStatementClosingBalance">Closing balance</system>
+    <system:String x:Key="AccountStatementCreditTotal">Credit total</system:String>
+    <system:String x:Key="AccountStatementClosingBalance">Closing balance</system:String>
     <system:String x:Key="AccountStatementNoEntries">No account statement entries are available.</system:String>
 </ResourceDictionary>
