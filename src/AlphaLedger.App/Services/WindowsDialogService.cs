@@ -177,7 +177,7 @@ public sealed class WindowsDialogService
             var totalDebit = currencyGroup.Sum(item => item.Debit);
             var totalCredit = currencyGroup.Sum(item => item.Credit);
             document.Blocks.Add(new Paragraph(new Run(
-                $"إجمالي {currencyGroup.Key}: مدين {totalDebit:N2}    دائن {totalCredit:N2}    الرصيد {last.Balance:N2}"))
+                $"{localization.GetString("AccountStatementDebitTotal")}: {totalDebit:N2} {currencyGroup.Key}    {localization.GetString("AccountStatementCreditTotal")}: {totalCredit:N2} {currencyGroup.Key}    {localization.GetString("AccountStatementClosingBalance")}: {last.Balance:N2} {currencyGroup.Key}"))
             {
                 FontSize = 11,
                 FontWeight = FontWeights.Bold,
