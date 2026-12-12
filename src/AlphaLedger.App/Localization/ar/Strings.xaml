@@ -691,10 +691,11 @@
     <system:String x:Key="PortalExtensionsInstalledStatus">تم تثبيت الإضافة: {0}</system:String>
     <system:String x:Key="PortalExtensionsInstalledMessage">تم تثبيت الإضافة {0} في متصفح Alpha Ledger الداخلي.</system:String>
     <system:String x:Key="PortalExtensionsInstallFailed">تعذر تثبيت الإضافة:</system:String>
-    <system:String x:Key="PortalManualSignIn">تُحفظ جلسة البوابة داخل البرنامج لتفتح الشركة مباشرة في المرات التالية.</system:String>
+    <system:String x:Key="PortalManualSignIn">يتم ملء بيانات الشركة وتسجيل الدخول تلقائيًا عند فتح البوابة.</system:String>
     <system:String x:Key="PortalConnecting">جارٍ الاتصال بالبوابة وتسجيل الدخول...</system:String>
-    <system:String x:Key="PortalReady">البوابة جاهزة.</system>
-    <system:String x:Key="PortalSessionReady">تم فتح البوابة باستخدام جلسة المتصفح المحفوظة.</system>
+    <system:String x:Key="PortalReady">البوابة جاهزة.</system:String>
+    <system:String x:Key="PortalSessionReady">تم فتح البوابة باستخدام جلسة المتصفح المحفوظة.</system:String>
+    <system:String x:Key="PortalLoginNeedsReview">تعذر تسجيل الدخول تلقائيًا. راجع بيانات الدخول أو أكمل الخطوة المطلوبة.</system:String>
     <system:String x:Key="PortalSelectAccount">اختر حساب بوابة أو أضف حسابًا.</system:String>
     <system:String x:Key="PortalInvalidHttpsUrl">أدخل عنوان HTTPS صالحًا.</system:String>
     <system:String x:Key="PortalBlockedScheme">يُسمح بالتنقل عبر HTTPS فقط.</system:String>
