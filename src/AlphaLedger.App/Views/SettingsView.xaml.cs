@@ -77,9 +77,19 @@ public partial class SettingsView : UserControl
                 MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
             return;
 
-        _extensions.Remove(entry);
-        BrowserExtensionStore.Remove(entry);
-        SaveExtensions();
+        try
+        {
+            BrowserExtensionStore.Remove(entry);
+            _extensions.Remove(entry);
+            SaveExtensions();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(Window.GetWindow(this),
+                $"Could not remove the extension. {ex.Message}",
+                LocalizationService.Instance.GetString("SettingsExtensionsTitle"),
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     private void SaveExtensions()
