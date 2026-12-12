@@ -671,6 +671,17 @@
     <system:String x:Key="PortalGo">Go</system:String>
     <system:String x:Key="PortalOpenExternal">Open in Browser</system:String>
     <system:String x:Key="PortalRuntimeUnavailable">The Microsoft WebView2 Runtime is unavailable. Install the WebView2 Runtime or open the portal externally.</system:String>
+    <system:String x:Key="SettingsExtensionsTitle">Extensions</system:String>
+    <system:String x:Key="SettingsExtensionsDescription">Add browser extensions from folders on your device and control which ones run inside the tax portal browser.</system:String>
+    <system:String x:Key="SettingsExtensionsAdd">Add from folder</system:String>
+    <system:String x:Key="SettingsExtensionsApplyHint">Changes are applied when the browser is opened or reopened.</system:String>
+    <system:String x:Key="SettingsExtensionsEnabled">Enabled</system:String>
+    <system:String x:Key="SettingsExtensionsRemove">Remove</system:String>
+    <system:String x:Key="SettingsExtensionsEmpty">No extensions have been added yet.</system:String>
+    <system:String x:Key="SettingsExtensionsChooseFolder">Select the extension folder containing manifest.json</system:String>
+    <system:String x:Key="SettingsExtensionsTrustWarning">Security notice: extensions may read the content of websites you visit. Add extensions only from trusted sources. Continue?</system:String>
+    <system:String x:Key="SettingsExtensionsAddFailed">The extension could not be added:</system:String>
+    <system:String x:Key="SettingsExtensionsRemoveConfirm">Remove this extension from Alpha Ledger?</system:String>
     <system:String x:Key="PortalExtensionsButton">Add tool</system:String>
     <system:String x:Key="PortalExtensionsChooseFolder">Select the unpacked extension folder containing manifest.json</system:String>
     <system:String x:Key="PortalExtensionsNotReady">Wait for the browser to finish loading, then try again.</system:String>
