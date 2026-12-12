@@ -324,7 +324,8 @@
                     <TextBlock Grid.Row="1" Text="{DynamicResource CompanyProfileFeesSection}" FontWeight="Bold" Margin="0,0,0,6"/>
                     <DataGrid Grid.Row="2" ItemsSource="{Binding Fees}" AutoGenerateColumns="False" CanUserAddRows="False" Margin="0,0,0,8">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="{DynamicResource FeeHeaderDescription}" Binding="{Binding Description}" Width="*"/>
+                            <DataGridTextColumn Header="{DynamicResource FeeHeaderDescription}" Binding="{Binding Description}" Width="2*"/>
+                            <DataGridTextColumn Header="{DynamicResource OperationsHeaderDescription}" Binding="{Binding Operation.Description}" Width="2*"/>
                             <DataGridTextColumn Header="{DynamicResource FeeHeaderAmount}" Binding="{Binding Amount, StringFormat='{}{0:N2}'}" Width="130"/>
                             <DataGridTextColumn Header="{DynamicResource FeeHeaderCurrency}" Binding="{Binding Currency}" Width="90"/>
                             <DataGridTextColumn Header="{DynamicResource FeeHeaderDueDate}" Binding="{Binding DueDate, StringFormat='{}{0:d}'}" Width="130"/>
@@ -335,6 +336,7 @@
                     <DataGrid Grid.Row="4" ItemsSource="{Binding Collections}" AutoGenerateColumns="False" CanUserAddRows="False">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="{DynamicResource CollectionHeaderDate}" Binding="{Binding CollectionDate, StringFormat='{}{0:d}'}" Width="130"/>
+                            <DataGridTextColumn Header="{DynamicResource FeeHeaderDescription}" Binding="{Binding Fee.Description}" Width="2*"/>
                             <DataGridTextColumn Header="{DynamicResource CollectionHeaderAmount}" Binding="{Binding AmountReceived, StringFormat='{}{0:N2}'}" Width="130"/>
                             <DataGridTextColumn Header="{DynamicResource CollectionHeaderMethod}" Binding="{Binding PaymentMethod}" Width="*"/>
                             <DataGridTextColumn Header="{DynamicResource CollectionHeaderReceipt}" Binding="{Binding ReceiptNumber}" Width="150"/>
