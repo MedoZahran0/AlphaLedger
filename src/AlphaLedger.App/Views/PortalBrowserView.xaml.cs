@@ -31,6 +31,8 @@ public partial class PortalBrowserView : UserControl
     private bool _runtimeUnavailable;
     private bool _initializationStarted;
     private bool _eventsAttached;
+    private bool _extensionChangeSubscribed;
+    private readonly SemaphoreSlim _extensionSyncGate = new(1, 1);
     private Uri? _homeUri;
 
     private static Task<CoreWebView2Environment>? _environmentTask;
@@ -82,6 +84,12 @@ public partial class PortalBrowserView : UserControl
 
     private async void OnLoaded(object sender, RoutedEventArgs eventArgs)
     {
+        if (!_extensionChangeSubscribed)
+        {
+            BrowserExtensionStore.ConfigurationChanged += OnExtensionConfigurationChanged;
+            _extensionChangeSubscribed = true;
+        }
+
         if (_runtimeUnavailable)
             return;
 
@@ -233,9 +241,27 @@ public partial class PortalBrowserView : UserControl
 
     private void OnUnloaded(object sender, RoutedEventArgs eventArgs)
     {
-        // Keep the WebView2 instance and its event handlers intact for the
-        // lifetime of this control; detaching here would leave the browser
-        // without navigation status updates after a reload.
+        if (_extensionChangeSubscribed)
+        {
+            BrowserExtensionStore.ConfigurationChanged -= OnExtensionConfigurationChanged;
+            _extensionChangeSubscribed = false;
+        }
+    }
+
+    private async void OnExtensionConfigurationChanged(object? sender, EventArgs eventArgs)
+    {
+        if (!_isInitialized || Browser.CoreWebView2 is null)
+            return;
+
+        try
+        {
+            await SyncBrowserExtensionsAsync();
+        }
+        catch (Exception ex)
+        {
+            LogExtensionError("Could not apply browser extension changes", ex);
+            StatusText.Text = $"Extension update failed: {ex.Message}";
+        }
     }
 
     private void NavigateToConfiguredPortal()
@@ -274,42 +300,103 @@ public partial class PortalBrowserView : UserControl
 
     private async Task SyncBrowserExtensionsAsync()
     {
-        var profile = Browser.CoreWebView2?.Profile;
-        if (profile is null)
-            return;
-
-        var configured = BrowserExtensionStore.Load()
-            .Where(entry => Directory.Exists(entry.FolderPath)
-                && File.Exists(Path.Combine(entry.FolderPath, "manifest.json")))
-            .ToList();
-        var installed = await profile.GetBrowserExtensionsAsync();
-
-        foreach (var extension in installed)
+        await _extensionSyncGate.WaitAsync();
+        try
         {
-            var matchingEntry = configured.FirstOrDefault(entry =>
-                string.Equals(entry.Name, extension.Name, StringComparison.OrdinalIgnoreCase));
-            if (matchingEntry is null)
-                await extension.RemoveAsync();
-            else
-                await extension.EnableAsync(matchingEntry.IsEnabled);
+            var profile = Browser.CoreWebView2?.Profile;
+            if (profile is null)
+                return;
+
+            var installed = (await profile.GetBrowserExtensionsAsync()).ToList();
+
+            // Finish removals requested in Settings, including removals made while
+            // the browser was closed.
+            foreach (var removed in BrowserExtensionStore.LoadRemoved())
+            {
+                var matches = installed.Where(extension =>
+                    (!string.IsNullOrWhiteSpace(removed.ExtensionId)
+                        && string.Equals(extension.Id, removed.ExtensionId, StringComparison.OrdinalIgnoreCase))
+                    || (string.IsNullOrWhiteSpace(removed.ExtensionId)
+                        && string.Equals(extension.Name, removed.Name, StringComparison.OrdinalIgnoreCase)))
+                    .ToList();
+
+                foreach (var extension in matches)
+                {
+                    await extension.RemoveAsync();
+                    installed.Remove(extension);
+                }
+
+                BrowserExtensionStore.CompleteRemoval(removed);
+            }
+
+            var configured = BrowserExtensionStore.Load()
+                .Where(entry => Directory.Exists(entry.FolderPath)
+                    && File.Exists(Path.Combine(entry.FolderPath, "manifest.json")))
+                .ToList();
+            var changed = false;
+
+            // Migrate older entries that predate ExtensionId. Name matching is
+            // accepted only when it is unambiguous on both sides.
+            foreach (var entry in configured.Where(item => string.IsNullOrWhiteSpace(item.ExtensionId)))
+            {
+                var sameNameEntries = configured.Count(item =>
+                    string.Equals(item.Name, entry.Name, StringComparison.OrdinalIgnoreCase));
+                var sameNameInstalled = installed.Where(extension =>
+                    string.Equals(extension.Name, entry.Name, StringComparison.OrdinalIgnoreCase)).ToList();
+                if (sameNameEntries == 1 && sameNameInstalled.Count == 1)
+                {
+                    entry.ExtensionId = sameNameInstalled[0].Id;
+                    changed = true;
+                }
+            }
+
+            foreach (var entry in configured)
+            {
+                var extension = !string.IsNullOrWhiteSpace(entry.ExtensionId)
+                    ? installed.FirstOrDefault(item =>
+                        string.Equals(item.Id, entry.ExtensionId, StringComparison.OrdinalIgnoreCase))
+                    : null;
+
+                if (extension is not null)
+                {
+                    await extension.EnableAsync(entry.IsEnabled);
+                    continue;
+                }
+
+                if (!entry.IsEnabled)
+                    continue;
+
+                var added = await profile.AddBrowserExtensionAsync(entry.FolderPath);
+                entry.ExtensionId = added.Id;
+                installed.Add(added);
+                changed = true;
+            }
+
+            if (changed)
+                BrowserExtensionStore.Save(configured);
+        }
+        finally
+        {
+            _extensionSyncGate.Release();
+        }
+    }
+
+    private static void LogExtensionError(string message, Exception exception)
+    {
+        try
+        {
+            var logPath = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "AlphaLedger",
+                "webview2-error.log");
+            Directory.CreateDirectory(Path.GetDirectoryName(logPath)!);
+            File.AppendAllText(logPath, $"[{DateTime.Now:O}] {message}: {exception}\\n");
+        }
+        catch
+        {
         }
 
-        installed = await profile.GetBrowserExtensionsAsync();
-        foreach (var entry in configured.Where(item => item.IsEnabled))
-        {
-            if (installed.Any(extension =>
-                    string.Equals(extension.Name, entry.Name, StringComparison.OrdinalIgnoreCase)))
-                continue;
-
-            try
-            {
-                await profile.AddBrowserExtensionAsync(entry.FolderPath);
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"Could not load browser extension '{entry.Name}': {ex}");
-            }
-        }
+        Debug.WriteLine($"{message}: {exception}");
     }
 
     private void OnNavigationStarting(object? sender, CoreWebView2NavigationStartingEventArgs eventArgs)
@@ -351,53 +438,9 @@ public partial class PortalBrowserView : UserControl
     if (p) {{ p.value = ""{pass}""; p.dispatchEvent(new Event('input',{{bubbles:true}})); }}
   }} catch(e) {{}}
 }})();";
+                // Fill the saved company credentials only. The user must
+                // review the page and submit the sign-in form manually.
                 await Browser.CoreWebView2.ExecuteScriptAsync(script);
-                await TryClickSubmitAsync();
-            }
-            catch
-            {
-            }
-        }
-    }
-
-    private async Task TryClickSubmitAsync()
-    {
-        if (string.IsNullOrWhiteSpace(PortalUsername) || string.IsNullOrWhiteSpace(PortalPassword))
-            return;
-
-        for (var attempt = 0; attempt < 10; attempt++)
-        {
-            if (attempt > 0)
-                await Task.Delay(500);
-            if (Browser.CoreWebView2 is null)
-                return;
-
-            try
-            {
-                const string script = @"
-(function(){
-  try {
-    var btn = null;
-    var candidates = document.querySelectorAll('button,input[type=""submit""],input[type=""button""]');
-    for (var i=0;i<candidates.length;i++) {
-      var el = candidates[i];
-      var txt = (el.innerText||el.value||'').toLowerCase();
-      if (txt.indexOf('login')>=0 || txt.indexOf('sign')>=0 || txt.indexOf('دخول')>=0 || txt.indexOf('تسجيل')>=0 || txt.indexOf('submit')>=0) { btn = el; break; }
-    }
-    if (!btn) {
-      var forms = document.querySelectorAll('form');
-      if (forms.length > 0) {
-        var fs = forms[0].querySelectorAll('button,input[type=""submit""]');
-        if (fs.length > 0) btn = fs[0];
-      }
-    }
-    if (btn) { btn.click(); return 'CLICKED'; }
-    return 'NOBUTTON';
-  } catch(e) { return 'ERROR:' + e.message; }
-})();";
-                var result = await Browser.CoreWebView2.ExecuteScriptAsync(script);
-                if (result is not null && result.Contains("CLICKED"))
-                    return;
             }
             catch
             {
