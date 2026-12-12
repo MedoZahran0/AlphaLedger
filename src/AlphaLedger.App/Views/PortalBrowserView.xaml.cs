@@ -411,7 +411,7 @@ public partial class PortalBrowserView : UserControl
                 "AlphaLedger",
                 "webview2-error.log");
             Directory.CreateDirectory(Path.GetDirectoryName(logPath)!);
-            File.AppendAllText(logPath, $"[{DateTime.Now:O}] {message}: {exception}\\n");
+            File.AppendAllText(logPath, $"[{DateTime.Now:O}] {message}: {exception}\n");
         }
         catch
         {
