@@ -75,6 +75,16 @@ public static class BrowserExtensionStore
             throw new DirectoryNotFoundException("The selected extension folder does not exist.");
 
         var source = Path.GetFullPath(sourceFolder);
+        var managedRoot = Path.GetFullPath(RootFolder);
+        var sourceWithSeparator = source.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+            + Path.DirectorySeparatorChar;
+        var rootWithSeparator = managedRoot.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+            + Path.DirectorySeparatorChar;
+        if (string.Equals(source, managedRoot, StringComparison.OrdinalIgnoreCase)
+            || sourceWithSeparator.StartsWith(rootWithSeparator, StringComparison.OrdinalIgnoreCase)
+            || rootWithSeparator.StartsWith(sourceWithSeparator, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Choose the original extension folder, not Alpha Ledger's extension storage folder or one of its parent folders.");
+
         var manifestPath = Path.Combine(source, "manifest.json");
         if (!File.Exists(manifestPath))
             throw new InvalidDataException("manifest.json was not found in the selected folder.");
