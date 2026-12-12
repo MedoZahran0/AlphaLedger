@@ -53,6 +53,7 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="220"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <TextBox Grid.Column="0"
                          Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
@@ -65,7 +66,11 @@
                 <CheckBox Grid.Column="2" Content="{DynamicResource CompaniesIncludeArchived}"
                           IsChecked="{Binding IncludeArchived, Mode=TwoWay}"
                           VerticalAlignment="Center" FontWeight="SemiBold"
-                          Foreground="{StaticResource TextBrush}"/>
+                          Foreground="{StaticResource TextBrush}" Margin="0,0,12,0"/>
+                <Button Grid.Column="3" Content="{DynamicResource CompaniesApplyFilter}"
+                        Command="{Binding LoadCommand}"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        MinWidth="104" Height="42"/>
             </Grid>
         </Border>
 
