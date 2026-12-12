@@ -15,7 +15,9 @@
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <Button Content="←" ToolTip="Back" Click="Back_Click" Style="{StaticResource SecondaryButtonStyle}" MinWidth="44" Margin="0,0,6,0"/>
                 <Button Content="→" ToolTip="Forward" Click="Forward_Click" Style="{StaticResource SecondaryButtonStyle}" MinWidth="44" Margin="0,0,6,0"/>
-                <Button Content="⟳" ToolTip="Refresh" Click="Refresh_Click" Style="{StaticResource SecondaryButtonStyle}" MinWidth="44"/>
+                <Button Content="⟳" ToolTip="Refresh" Click="Refresh_Click" Style="{StaticResource SecondaryButtonStyle}" MinWidth="44" Margin="0,0,6,0"/>
+                <Button Content="{DynamicResource PortalExtensionsButton}" ToolTip="{DynamicResource PortalExtensionsButton}"
+                        Click="AddExtension_Click" Style="{StaticResource SecondaryButtonStyle}" MinWidth="112"/>
             </StackPanel>
         </Border>
 
