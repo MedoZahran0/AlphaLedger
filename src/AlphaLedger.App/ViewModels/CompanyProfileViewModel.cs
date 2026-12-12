@@ -427,15 +427,34 @@ public partial class CompanyProfileViewModel : ObservableObject
             Fee? linkedFee = null;
             if (collection.FeeId is Guid feeId && feesById.TryGetValue(feeId, out var existingFee))
                 linkedFee = existingFee;
+            var description = linkedFee?.Description ?? Text("AccountStatementUnallocatedCollection");
+            var currency = string.IsNullOrWhiteSpace(linkedFee?.Currency) ? "EGP" : linkedFee.Currency;
+            // Keep the original receipt credit visible, then post a matching debit reversal when applicable.
             statementItems.Add((
                 collection.CollectionDate,
-                collection.IsReversed ? 2 : 1,
-                collection.IsReversed ? Text("AccountStatementReversal") : Text("AccountStatementCollection"),
-                linkedFee?.Description ?? Text("AccountStatementUnallocatedCollection"),
+                1,
+                Text("AccountStatementCollection"),
+                description,
                 collection.ReceiptNumber,
-                string.IsNullOrWhiteSpace(linkedFee?.Currency) ? "EGP" : linkedFee.Currency,
-                collection.IsReversed ? collection.AmountReceived : 0m,
-                collection.IsReversed ? 0m : collection.AmountReceived));
+                currency,
+                0m,
+                collection.AmountReceived));
+
+            if (collection.IsReversed)
+            {
+                var reversalDate = collection.UpdatedAtUtc == default
+                    ? collection.CollectionDate
+                    : DateOnly.FromDateTime(collection.UpdatedAtUtc.ToLocalTime());
+                statementItems.Add((
+                    reversalDate,
+                    2,
+                    Text("AccountStatementReversal"),
+                    description,
+                    collection.ReceiptNumber,
+                    currency,
+                    collection.AmountReceived,
+                    0m));
+            }
         }
 
         var balancesByCurrency = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
