@@ -254,6 +254,68 @@
                 </ScrollViewer>
             </TabItem>
 
+            <TabItem Header="{DynamicResource SettingsExtensionsTitle}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="8,18,8,12">
+                        <Border Style="{StaticResource ModernPanelStyle}">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource SettingsExtensionsTitle}" FontSize="17"
+                                           FontWeight="Bold" Foreground="{StaticResource NavyBrush}"/>
+                                <TextBlock Text="{DynamicResource SettingsExtensionsDescription}" FontSize="12"
+                                           Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"
+                                           Margin="0,5,0,18"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                                    <Button Content="{DynamicResource SettingsExtensionsAdd}"
+                                            Click="AddExtension_Click" Style="{StaticResource PrimaryButtonStyle}"
+                                            MinWidth="150" Height="42"/>
+                                    <TextBlock Text="{DynamicResource SettingsExtensionsApplyHint}"
+                                               Foreground="{StaticResource MutedBrush}" FontSize="11.5"
+                                               VerticalAlignment="Center" Margin="14,0,0,0"
+                                               TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <ListBox x:Name="ExtensionsList" BorderThickness="0"
+                                         Background="Transparent" MinHeight="170"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="{StaticResource BorderBrushKey}" BorderThickness="1"
+                                                    CornerRadius="9" Padding="12" Margin="0,0,0,8">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
+                                                                   Foreground="{StaticResource TextBrush}"/>
+                                                        <TextBlock Text="{Binding FolderPath}" FontSize="10.5"
+                                                                   Foreground="{StaticResource MutedBrush}"
+                                                                   TextTrimming="CharacterEllipsis"/>
+                                                    </StackPanel>
+                                                    <CheckBox Grid.Column="1" Content="{DynamicResource SettingsExtensionsEnabled}"
+                                                              IsChecked="{Binding IsEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                              VerticalAlignment="Center" Margin="12,0"
+                                                              Checked="ExtensionEnabled_Changed"
+                                                              Unchecked="ExtensionEnabled_Changed"/>
+                                                    <Button Grid.Column="2" Content="{DynamicResource SettingsExtensionsRemove}"
+                                                            Tag="{Binding}" Click="RemoveExtension_Click"
+                                                            Style="{StaticResource SecondaryButtonStyle}"
+                                                            MinWidth="90" Height="36"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <TextBlock x:Name="ExtensionsEmptyText" Text="{DynamicResource SettingsExtensionsEmpty}"
+                                           Foreground="{StaticResource MutedBrush}" FontSize="12"
+                                           HorizontalAlignment="Center" Margin="0,18,0,8"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
             <TabItem Header="{DynamicResource SettingsUpdatesTitle}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="8,18,8,12">
