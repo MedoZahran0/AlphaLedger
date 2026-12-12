@@ -690,7 +690,10 @@
     <system:String x:Key="PortalExtensionsInstalledStatus">Extension installed: {0}</system:String>
     <system:String x:Key="PortalExtensionsInstalledMessage">{0} was installed in the Alpha Ledger embedded browser.</system:String>
     <system:String x:Key="PortalExtensionsInstallFailed">The extension could not be installed:</system:String>
-    <system:String x:Key="PortalManualSignIn">Sign in manually. Alpha Ledger does not bypass security challenges or submit tax transactions.</system:String>
+    <system:String x:Key="PortalManualSignIn">Signing in automatically with the saved company credentials.</system:String>
+    <system:String x:Key="PortalConnecting">Connecting to the portal and signing in...</system:String>
+    <system:String x:Key="PortalReady">Portal is ready.</system:String>
+    <system:String x:Key="PortalLoginNeedsReview">Automatic sign-in could not be completed. Check the credentials or complete the required step.</system:String>
     <system:String x:Key="PortalSelectAccount">Select or add a portal account.</system:String>
     <system:String x:Key="PortalInvalidHttpsUrl">Enter a valid HTTPS address.</system:String>
     <system:String x:Key="PortalBlockedScheme">Only HTTPS navigation is allowed.</system:String>
