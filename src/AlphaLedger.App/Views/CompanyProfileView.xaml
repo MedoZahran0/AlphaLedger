@@ -57,7 +57,7 @@
 
         <!-- Simple company work hub; detailed records live under Company details. -->
         <TabControl Grid.Row="1" Margin="12" Background="White">
-            <TabItem Header="{DynamicResource CompanyProfileWorkflow}">
+<TabItem Header="{DynamicResource CompanyProfileWorkflow}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="16">
                         <Border Background="White" BorderBrush="{StaticResource BorderBrushKey}" BorderThickness="1" CornerRadius="6" Padding="14" Margin="0,0,0,12">
@@ -111,89 +111,7 @@
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
-
-            <TabItem Header="{DynamicResource CompanyProfileDetails}">
-              <TabControl Margin="8" Background="White">
-            <!-- Tab 1: Basic Info -->
-            <TabItem Header="{DynamicResource CompanyProfileBasicInfo}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20">
-                    <Grid MaxWidth="900" HorizontalAlignment="Stretch">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-
-                        <!-- Right Column -->
-                        <StackPanel Grid.Column="0" Margin="0,0,15,0">
-                            <TextBlock Text="{DynamicResource CompanyProfileEstablishedActivity}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource NavyBrush}" Margin="0,0,0,12"/>
-
-                            <TextBlock Text="{DynamicResource CompanyEditEnglishName}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"/>
-                            <TextBox Text="{Binding Company.EnglishName, Mode=OneWay}" IsReadOnly="True" Margin="0,0,0,10"/>
-
-                            <TextBlock Text="{DynamicResource CompanyEditBusinessActivity}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"/>
-                            <TextBox Text="{Binding Company.BusinessActivity, Mode=OneWay}" IsReadOnly="True" Margin="0,0,0,10"/>
-
-                            <TextBlock Text="{DynamicResource CompanyEditLegalForm}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"/>
-                            <TextBox Text="{Binding Company.LegalForm, Mode=OneWay}" IsReadOnly="True" Margin="0,0,0,10"/>
-
-                            <TextBlock Text="{DynamicResource CompanyEditClientSince}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"/>
-                            <TextBox Text="{Binding Company.ClientSince, Mode=OneWay, StringFormat='{}{0:d}'}" IsReadOnly="True" Margin="0,0,0,10"/>
-
-                            <TextBlock Text="{DynamicResource CompanyEditFeeAgreement}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"/>
-                            <TextBox Text="{Binding Company.FeeAgreementDetails, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" Height="70" Margin="0,0,0,10"/>
-                        </StackPanel>
-
-                        <!-- Left Column -->
-                        <StackPanel Grid.Column="1" Margin="15,0,0,0">
-                            <TextBlock Text="{DynamicResource CompanyProfileContacts}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource NavyBrush}" Margin="0,0,0,12"/>
-
-                            <TextBlock Text="{DynamicResource CompanyEditAddress}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"/>
-                            <TextBox Text="{Binding Company.Address, Mode=OneWay}" IsReadOnly="True" Margin="0,0,0,10"/>
-
-                            <TextBlock Text="{DynamicResource CompanyEditPhone}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"/>
-                            <TextBox Text="{Binding Company.PhoneNumbers, Mode=OneWay}" IsReadOnly="True" Margin="0,0,0,10"/>
-
-                            <TextBlock Text="{DynamicResource CompanyEditEmail}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"/>
-                            <TextBox Text="{Binding Company.Email, Mode=OneWay}" IsReadOnly="True" Margin="0,0,0,10"/>
-
-                            <TextBlock Text="{DynamicResource CompanyEditContactPerson}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"/>
-                            <TextBox Text="{Binding Company.ContactPerson, Mode=OneWay}" IsReadOnly="True" Margin="0,0,0,10"/>
-
-                            <TextBlock Text="{DynamicResource CompanyEditInternalNotes}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"/>
-                            <TextBox Text="{Binding Company.InternalNotes, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" Height="70" Margin="0,0,0,10"/>
-                        </StackPanel>
-                    </Grid>
-                </ScrollViewer>
-            </TabItem>
-
-            <!-- Tab 2: Fiscal Years -->
-            <TabItem Header="{DynamicResource CompanyProfileFiscalYears}">
-                <Grid Margin="16">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-
-                    <DockPanel Grid.Row="0" Margin="0,0,0,10">
-                        <Button Content="{DynamicResource FiscalYearsTitle}" Command="{Binding OpenFiscalYearsCommand}" DockPanel.Dock="Right" Style="{StaticResource PrimaryButtonStyle}"/>
-                        <TextBlock Text="{DynamicResource CompanyProfileFiscalYearsDescription}" FontWeight="SemiBold" FontSize="12.5" Foreground="{StaticResource NavyBrush}" VerticalAlignment="Center"/>
-                    </DockPanel>
-
-                    <DataGrid Grid.Row="1" ItemsSource="{Binding FiscalYears}">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="{DynamicResource FiscalYearsYearLabel}" Binding="{Binding YearLabel}" Width="110" FontWeight="Bold"/>
-                            <DataGridTextColumn Header="{DynamicResource FiscalYearsStartDate}" Binding="{Binding StartDate, StringFormat='{}{0:d}'}" Width="120"/>
-                            <DataGridTextColumn Header="{DynamicResource FiscalYearsEndDate}" Binding="{Binding EndDate, StringFormat='{}{0:d}'}" Width="120"/>
-                            <DataGridTextColumn Header="{DynamicResource FiscalYearsStatus}" Binding="{Binding Status, Converter={StaticResource EnumToDisplayConverter}}" Width="100"/>
-                            <DataGridTextColumn Header="{DynamicResource CompanyProfileFiscalYearFolder}" Binding="{Binding FolderPath}" Width="*"/>
-                            <DataGridTextColumn Header="{DynamicResource FiscalYearsNotes}" Binding="{Binding Notes}" Width="180"/>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </Grid>
-            </TabItem>
-
-            <!-- Tab 3: Operations & Services -->
-            <TabItem Header="{DynamicResource CompanyProfileOperations}">
+<TabItem Header="{DynamicResource CompanyProfileOperations}">
                 <Grid Margin="16">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -214,91 +132,7 @@
                     </DataGrid>
                 </Grid>
             </TabItem>
-
-            <TabItem Header="{DynamicResource CompanyProfilePortals}">
-                <Grid Margin="12">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-                    <Border Background="White" BorderBrush="{StaticResource BorderBrushKey}" BorderThickness="1" Padding="12" Margin="0,0,0,10">
-                        <StackPanel>
-                            <WrapPanel Margin="0,0,0,10">
-                                <ComboBox MinWidth="240" ItemsSource="{Binding PortalAccounts}"
-                                          SelectedItem="{Binding SelectedPortalAccount, Mode=TwoWay}"
-                                          DisplayMemberPath="PortalName" Margin="0,0,8,0"/>
-                                <Button Content="{DynamicResource PortalAdd}" Command="{Binding AddPortalAccountCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,6,0"/>
-                                <Button Content="{DynamicResource PortalSave}" Command="{Binding SavePortalAccountCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,6,0"/>
-                                <Button Content="{DynamicResource PortalDelete}" Command="{Binding DeletePortalAccountCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,6,0"/>
-                                <Button Content="{DynamicResource PortalOpen}" Command="{Binding OpenPortalCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,6,0"/>
-                            </WrapPanel>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                                    <TextBlock Text="{DynamicResource PortalNameLabel}" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                                    <TextBox Text="{Binding PortalName, UpdateSourceTrigger=PropertyChanged}"/>
-                                </StackPanel>
-                                <StackPanel Grid.Column="1" Margin="4,0">
-                                    <TextBlock Text="{DynamicResource PortalUrlLabel}" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                                    <TextBox Text="{Binding PortalUrl, UpdateSourceTrigger=PropertyChanged}"/>
-                                </StackPanel>
-                            </Grid>
-                            <Grid Margin="0,8,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                                    <TextBlock Text="{DynamicResource PortalUsernameLabel}" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                                    <DockPanel LastChildFill="True">
-                                        <Button Content="{DynamicResource PortalCopyUsername}" Command="{Binding CopyPortalUsernameCommand}"
-                                                Style="{StaticResource SecondaryButtonStyle}" DockPanel.Dock="Right" Margin="6,0,0,0"/>
-                                        <TextBox Text="{Binding PortalUsername, UpdateSourceTrigger=PropertyChanged}"/>
-                                    </DockPanel>
-                                </StackPanel>
-                                <StackPanel Grid.Column="1" Margin="8,0,0,0">
-                                    <TextBlock Text="{DynamicResource PortalPasswordLabel}" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                                    <DockPanel LastChildFill="True">
-                                        <Button Content="{DynamicResource PortalCopyPassword}" Command="{Binding CopyPortalPasswordCommand}"
-                                                Style="{StaticResource SecondaryButtonStyle}" DockPanel.Dock="Right" Margin="6,0,0,0"/>
-                                        <TextBox Text="{Binding PortalPassword, UpdateSourceTrigger=PropertyChanged}"/>
-                                    </DockPanel>
-                                </StackPanel>
-                            </Grid>
-                            <TextBlock Text="{Binding PortalStatus}" Margin="0,8,0,0" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
-                        </StackPanel>
-                    </Border>
-                </Grid>
-            </TabItem>
-
-            <!-- Tab 4: Tax Returns -->
-            <TabItem Header="{DynamicResource CompanyProfileTaxReturns}">
-                <Grid Margin="16">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-                    <DockPanel Grid.Row="0" Margin="0,0,0,10">
-                        <Button Content="{DynamicResource CompanyProfileManageTaxReturns}" Command="{Binding OpenTaxReturnsCommand}" DockPanel.Dock="Right" Style="{StaticResource PrimaryButtonStyle}"/>
-                        <TextBlock Text="{DynamicResource CompanyProfileTaxReturnsDesc}" FontSize="12.5" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
-                    </DockPanel>
-                    <DataGrid Grid.Row="1" ItemsSource="{Binding TaxReturns}" AutoGenerateColumns="False" CanUserAddRows="False">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="{DynamicResource TaxReturnsTaxType}" Binding="{Binding TaxType}" Width="*"/>
-                            <DataGridTextColumn Header="{DynamicResource TaxReturnsTaxPeriod}" Binding="{Binding TaxPeriod}" Width="140"/>
-                            <DataGridTextColumn Header="{DynamicResource TaxReturnsHeaderDueDate}" Binding="{Binding FilingDueDate, StringFormat='{}{0:d}'}" Width="140"/>
-                            <DataGridTextColumn Header="{DynamicResource TaxReturnsHeaderFilingStatus}" Binding="{Binding FilingStatus, Converter={StaticResource EnumToDisplayConverter}}" Width="160"/>
-                            <DataGridTextColumn Header="{DynamicResource TaxReturnsSubmissionDate}" Binding="{Binding SubmissionDate, StringFormat='{}{0:d}'}" Width="140"/>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </Grid>
-            </TabItem>
-
-            <!-- Tab 5: Fees & Collections -->
-            <TabItem Header="{DynamicResource CompanyProfileFeesCollections}">
+<TabItem Header="{DynamicResource CompanyProfileFeesCollections}">
                 <Grid Margin="16">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -354,10 +188,87 @@
                     </DataGrid>
                 </Grid>
             </TabItem>
-
-            <!-- Tab 6: Documents & Folder -->
+<TabItem Header="{DynamicResource CompanyProfileTaxReturns}">
+                <Grid Margin="16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                        <Button Content="{DynamicResource CompanyProfileManageTaxReturns}" Command="{Binding OpenTaxReturnsCommand}" DockPanel.Dock="Right" Style="{StaticResource PrimaryButtonStyle}"/>
+                        <TextBlock Text="{DynamicResource CompanyProfileTaxReturnsDesc}" FontSize="12.5" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding TaxReturns}" AutoGenerateColumns="False" CanUserAddRows="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{DynamicResource TaxReturnsTaxType}" Binding="{Binding TaxType}" Width="*"/>
+                            <DataGridTextColumn Header="{DynamicResource TaxReturnsTaxPeriod}" Binding="{Binding TaxPeriod}" Width="140"/>
+                            <DataGridTextColumn Header="{DynamicResource TaxReturnsHeaderDueDate}" Binding="{Binding FilingDueDate, StringFormat='{}{0:d}'}" Width="140"/>
+                            <DataGridTextColumn Header="{DynamicResource TaxReturnsHeaderFilingStatus}" Binding="{Binding FilingStatus, Converter={StaticResource EnumToDisplayConverter}}" Width="160"/>
+                            <DataGridTextColumn Header="{DynamicResource TaxReturnsSubmissionDate}" Binding="{Binding SubmissionDate, StringFormat='{}{0:d}'}" Width="140"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
             <TabItem Header="{DynamicResource CompanyProfileDocuments}">
-                <ScrollViewer Padding="20">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="12">
+                        <Grid Margin="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Border Background="White" BorderBrush="{StaticResource BorderBrushKey}" BorderThickness="1" Padding="12" Margin="0,0,0,10">
+                        <StackPanel>
+                            <WrapPanel Margin="0,0,0,10">
+                                <ComboBox MinWidth="240" ItemsSource="{Binding PortalAccounts}"
+                                          SelectedItem="{Binding SelectedPortalAccount, Mode=TwoWay}"
+                                          DisplayMemberPath="PortalName" Margin="0,0,8,0"/>
+                                <Button Content="{DynamicResource PortalAdd}" Command="{Binding AddPortalAccountCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,6,0"/>
+                                <Button Content="{DynamicResource PortalSave}" Command="{Binding SavePortalAccountCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,6,0"/>
+                                <Button Content="{DynamicResource PortalDelete}" Command="{Binding DeletePortalAccountCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,6,0"/>
+                                <Button Content="{DynamicResource PortalOpen}" Command="{Binding OpenPortalCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,6,0"/>
+                            </WrapPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                    <TextBlock Text="{DynamicResource PortalNameLabel}" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                    <TextBox Text="{Binding PortalName, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="4,0">
+                                    <TextBlock Text="{DynamicResource PortalUrlLabel}" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                    <TextBox Text="{Binding PortalUrl, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                            </Grid>
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                    <TextBlock Text="{DynamicResource PortalUsernameLabel}" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                    <DockPanel LastChildFill="True">
+                                        <Button Content="{DynamicResource PortalCopyUsername}" Command="{Binding CopyPortalUsernameCommand}"
+                                                Style="{StaticResource SecondaryButtonStyle}" DockPanel.Dock="Right" Margin="6,0,0,0"/>
+                                        <TextBox Text="{Binding PortalUsername, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </DockPanel>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                    <TextBlock Text="{DynamicResource PortalPasswordLabel}" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                    <DockPanel LastChildFill="True">
+                                        <Button Content="{DynamicResource PortalCopyPassword}" Command="{Binding CopyPortalPasswordCommand}"
+                                                Style="{StaticResource SecondaryButtonStyle}" DockPanel.Dock="Right" Margin="6,0,0,0"/>
+                                        <TextBox Text="{Binding PortalPassword, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </DockPanel>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="{Binding PortalStatus}" Margin="0,8,0,0" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+                        <ScrollViewer Padding="20">
                     <StackPanel MaxWidth="850">
                         <Border Background="#F8FAFC" BorderBrush="{StaticResource BorderBrushKey}" BorderThickness="1" Padding="14" Margin="0,0,0,16">
                             <StackPanel>
@@ -375,8 +286,8 @@
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
-            </TabItem>
-              </TabControl>
+                    </StackPanel>
+                </ScrollViewer>
             </TabItem>
         </TabControl>
     </Grid>
