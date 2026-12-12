@@ -159,7 +159,17 @@ public partial class MainWindow : Window
             var view = new CompanyProfileView();
             var vm = CreateViewModel<CompanyProfileViewModel>(companyId);
             vm.OpenFinancialsRequested += (id, yearId) => OpenFinancialsScreen(id, fiscalYearId: yearId);
-            vm.AddFeeRequested += (id, yearId) => OpenFinancialsScreen(id, startNewFee: true, fiscalYearId: yearId);
+            vm.AddFeeRequested += (id, yearId, operationId, description) =>
+            {
+                OpenFinancialsScreen(id, startNewFee: true, fiscalYearId: yearId);
+                if (_screenCache.TryGetValue("financials", out var financialScreen) &&
+                    financialScreen.DataContext is FeesViewModel feesViewModel)
+                {
+                    feesViewModel.SelectedOperationId = operationId;
+                    if (!string.IsNullOrWhiteSpace(description))
+                        feesViewModel.Description = description;
+                }
+            };
             vm.OpenFiscalYearsRequested += companyId => OpenFiscalYearsScreen(companyId);
             vm.OpenArchiveRequested += companyId => OpenArchiveScreen(companyId);
             vm.EditCompanyRequested += () =>
