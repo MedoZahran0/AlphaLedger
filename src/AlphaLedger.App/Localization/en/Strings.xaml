@@ -749,4 +749,5 @@
     <system:String x:Key="AccountStatementCreditTotal">Credit total</system:String>
     <system:String x:Key="AccountStatementClosingBalance">Closing balance</system:String>
     <system:String x:Key="AccountStatementNoEntries">No account statement entries are available.</system:String>
+    <system:String x:Key="AccountStatementUnallocatedCollection">Unallocated company receipt</system:String>
 </ResourceDictionary>
