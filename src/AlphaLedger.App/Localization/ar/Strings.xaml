@@ -733,4 +733,17 @@
     <system:String x:Key="CompanyProfileManageFinancials">إدارة أتعاب وتحصيلات الشركة</system:String>
     <system:String x:Key="CompanyProfileManageOperations">إدارة عمليات الشركة</system:String>
     <system:String x:Key="CompanyProfileManageTaxReturns">إدارة إقرارات الشركة</system:String>
+    <system:String x:Key="AccountStatementTitle">كشف حساب الشركة</system:String>
+    <system:String x:Key="AccountStatementPrint">طباعة كشف الحساب</system:String>
+    <system:String x:Key="AccountStatementDate">التاريخ</system:String>
+    <system:String x:Key="AccountStatementType">الحركة</system:String>
+    <system:String x:Key="AccountStatementDescription">البيان</system:String>
+    <system:String x:Key="AccountStatementReference">المرجع</system:String>
+    <system:String x:Key="AccountStatementCurrency">العملة</system:String>
+    <system:String x:Key="AccountStatementDebit">مدين</system:String>
+    <system:String x:Key="AccountStatementCredit">دائن</system:String>
+    <system:String x:Key="AccountStatementBalance">الرصيد</system:String>
+    <system:String x:Key="AccountStatementFee">أتعاب</system:String>
+    <system:String x:Key="AccountStatementCollection">تحصيل</system:String>
+    <system:String x:Key="AccountStatementReversal">عكس تحصيل</system:String>
 </ResourceDictionary>
