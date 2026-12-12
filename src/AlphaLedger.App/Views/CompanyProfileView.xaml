@@ -167,6 +167,7 @@
                             <DataGridTextColumn Header="الحركة" Binding="{Binding Type}" Width="130"/>
                             <DataGridTextColumn Header="البيان" Binding="{Binding Description}" Width="2*"/>
                             <DataGridTextColumn Header="المرجع" Binding="{Binding Reference}" Width="*"/>
+                            <DataGridTextColumn Header="العملة" Binding="{Binding Currency}" Width="75"/>
                             <DataGridTextColumn Header="مدين" Binding="{Binding Debit, StringFormat='{}{0:N2}'}" Width="110"/>
                             <DataGridTextColumn Header="دائن" Binding="{Binding Credit, StringFormat='{}{0:N2}'}" Width="110"/>
                             <DataGridTextColumn Header="الرصيد" Binding="{Binding Balance, StringFormat='{}{0:N2}'}" Width="120"/>
