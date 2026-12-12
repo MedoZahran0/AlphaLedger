@@ -14,6 +14,8 @@ public partial class PasswordGateWindow : Window
     private readonly AppLockService _appLockService;
     private bool _isFirstRun;
     private bool _isBusy;
+    private bool _isPasswordVisible;
+    private bool _isSyncingPassword;
 
     public PasswordGateWindow(AppLockService appLockService)
     {
@@ -114,6 +116,56 @@ public partial class PasswordGateWindow : Window
         }
     }
 
+    private void TogglePassword_Click(object sender, RoutedEventArgs e)
+    {
+        _isPasswordVisible = !_isPasswordVisible;
+        _isSyncingPassword = true;
+        try
+        {
+            if (_isPasswordVisible)
+            {
+                VisiblePasswordInput.Text = PasswordInput.Password;
+                PasswordInput.Visibility = Visibility.Collapsed;
+                VisiblePasswordInput.Visibility = Visibility.Visible;
+                TogglePasswordButton.Content = LocalizationService.Instance.GetString("AppLockHidePassword");
+                VisiblePasswordInput.Focus();
+                VisiblePasswordInput.CaretIndex = VisiblePasswordInput.Text.Length;
+            }
+            else
+            {
+                PasswordInput.Password = VisiblePasswordInput.Text;
+                VisiblePasswordInput.Visibility = Visibility.Collapsed;
+                PasswordInput.Visibility = Visibility.Visible;
+                TogglePasswordButton.Content = LocalizationService.Instance.GetString("AppLockShowPassword");
+                PasswordInput.Focus();
+            }
+        }
+        finally
+        {
+            _isSyncingPassword = false;
+        }
+    }
+
+    private void PasswordInput_PasswordChanged(object sender, RoutedEventArgs e)
+    {
+        if (_isSyncingPassword || _isPasswordVisible)
+            return;
+
+        _isSyncingPassword = true;
+        try { VisiblePasswordInput.Text = PasswordInput.Password; }
+        finally { _isSyncingPassword = false; }
+    }
+
+    private void VisiblePasswordInput_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_isSyncingPassword || !_isPasswordVisible)
+            return;
+
+        _isSyncingPassword = true;
+        try { PasswordInput.Password = VisiblePasswordInput.Text; }
+        finally { _isSyncingPassword = false; }
+    }
+
     private void PasswordInput_KeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key != Key.Enter)
@@ -155,6 +207,8 @@ public partial class PasswordGateWindow : Window
         _isBusy = isBusy;
         ContinueButton.IsEnabled = !isBusy;
         PasswordInput.IsEnabled = !isBusy;
+        VisiblePasswordInput.IsEnabled = !isBusy;
+        TogglePasswordButton.IsEnabled = !isBusy;
         ConfirmPasswordInput.IsEnabled = !isBusy;
         ContinueButton.Content = LocalizationService.Instance.GetString(
             isBusy
