@@ -29,7 +29,7 @@
         </Grid>
 
         <Border Grid.Row="2" Background="{StaticResource CanvasBrush}" BorderBrush="{StaticResource BorderBrushKey}" BorderThickness="0,1,0,0" Padding="10,5">
-            <TextBlock x:Name="StatusText" Text="{DynamicResource PortalManualSignIn}" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+            <TextBlock x:Name="StatusText" Text="{DynamicResource PortalConnecting}" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
         </Border>
     </Grid>
 </UserControl>
