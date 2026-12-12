@@ -119,7 +119,7 @@
                             <RadioButton x:Name="NavCompanies" Style="{StaticResource NavButtonStyle}"
                                          GroupName="MainNavigation" Content="{DynamicResource NavCompanies}" Click="NavCompanies_Click"/>
                             <RadioButton x:Name="NavFiscalYears" Style="{StaticResource NavButtonStyle}"
-                                         GroupName="MainNavigation" Content="{DynamicResource NavFiscalYears}" Click="NavFiscalYears_Click"/>
+                                         GroupName="MainNavigation" Content="{DynamicResource NavFiscalYears}" Click="NavFiscalYears_Click" Visibility="Collapsed"/>
 
                             <RadioButton x:Name="NavOperations" Style="{StaticResource NavButtonStyle}"
                                          GroupName="MainNavigation" Content="{DynamicResource NavOperations}" Click="NavOperations_Click"/>

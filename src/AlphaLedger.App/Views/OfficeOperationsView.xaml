@@ -15,7 +15,7 @@
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                 <Button Content="↻ تحديث" Command="{Binding FilterOperationsCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0"/>
-                <Button Content="＋ عملية جديدة" Command="{Binding CancelEditCommand}" Style="{StaticResource PrimaryButtonStyle}"/>
+                <Button Content="＋ عملية جديدة" Command="{Binding AddOperationCommand}" Style="{StaticResource PrimaryButtonStyle}"/>
             </StackPanel>
         </Grid>
 

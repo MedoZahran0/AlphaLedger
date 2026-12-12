@@ -61,6 +61,9 @@ public partial class CompanyProfileViewModel : ObservableObject
     [ObservableProperty] private decimal _totalAgreedFees;
     [ObservableProperty] private decimal _totalCollections;
     [ObservableProperty] private decimal _outstandingBalance;
+    [ObservableProperty] private string _totalAgreedFeesDisplay = string.Empty;
+    [ObservableProperty] private string _totalCollectionsDisplay = string.Empty;
+    [ObservableProperty] private string _outstandingBalanceDisplay = string.Empty;
     [ObservableProperty] private CompanyPortalAccount? _selectedPortalAccount;
     [ObservableProperty] private string _portalName = string.Empty;
     [ObservableProperty] private string _portalUrl = string.Empty;
@@ -76,12 +79,13 @@ public partial class CompanyProfileViewModel : ObservableObject
     public ObservableCollection<TaxReturn> TaxReturns { get; } = [];
     public ObservableCollection<Fee> Fees { get; } = [];
     public ObservableCollection<Collection> Collections { get; } = [];
+    public ObservableCollection<CompanyAccountEntry> AccountStatement { get; } = [];
     public ObservableCollection<CompanyPortalAccount> PortalAccounts { get; } = [];
     public event Action<Guid, Guid?>? OpenFinancialsRequested;
     public event Action<Guid, Guid?>? OpenOperationsRequested;
     public event Action<Guid, Guid?>? OpenTaxReturnsRequested;
     public event Action<Guid>? OpenArchiveRequested;
-    public event Action<Guid, Guid?>? AddFeeRequested;
+    public event Action<Guid, Guid?, Guid?, string?>? AddFeeRequested;
     public event Action<Guid>? OpenFiscalYearsRequested;
     public event Action? EditCompanyRequested;
 
@@ -92,7 +96,20 @@ public partial class CompanyProfileViewModel : ObservableObject
     public void AddFee()
     {
         if (Company is not null)
-            AddFeeRequested?.Invoke(Company.Id, SelectedFiscalYear?.Id);
+            AddFeeRequested?.Invoke(Company.Id, SelectedFiscalYear?.Id, null, null);
+    }
+
+    [RelayCommand]
+    public void AddFeeFromOperation(OfficeOperation? operation)
+    {
+        if (Company is null || operation is null || operation.CompanyId != Company.Id)
+            return;
+
+        AddFeeRequested?.Invoke(
+            Company.Id,
+            operation.FiscalYearId ?? SelectedFiscalYear?.Id,
+            operation.Id,
+            operation.Description);
     }
 
     [RelayCommand]
@@ -330,18 +347,149 @@ public partial class CompanyProfileViewModel : ObservableObject
             TaxReturns.Add(taxReturn);
 
         var fees = await _feeService.GetFeesAsync(_companyId);
+        var operationsById = Operations.ToDictionary(operation => operation.Id);
+        foreach (var fee in fees)
+        {
+            // Hydrate display-only relationships for the company profile without changing persisted data.
+            if (fee.OperationId is Guid operationId && operationsById.TryGetValue(operationId, out var operation))
+                fee.Operation = operation;
+        }
+
         Fees.Clear();
         foreach (var fee in fees.OrderByDescending(item => item.FeeDate))
             Fees.Add(fee);
 
         var collections = await _collectionService.GetCollectionsAsync(_companyId);
+        var feesById = fees.ToDictionary(fee => fee.Id);
+        foreach (var collection in collections)
+        {
+            if (collection.FeeId is Guid feeId && feesById.TryGetValue(feeId, out var fee))
+                collection.Fee = fee;
+        }
+
         Collections.Clear();
         foreach (var collection in collections.OrderByDescending(item => item.CollectionDate))
             Collections.Add(collection);
 
-        TotalAgreedFees = fees.Where(fee => fee.Status != FeeStatus.Cancelled).Sum(fee => fee.Amount);
+        // The account balance includes only agreed/payable fees and active receipts allocated to those fees.
+        // Draft and cancelled fees must not inflate the client's outstanding balance.
+        var payableFees = fees
+            .Where(fee => fee.Status is not FeeStatus.Cancelled and not FeeStatus.Draft)
+            .ToArray();
+        var payableFeeIds = payableFees.Select(fee => fee.Id).ToHashSet();
+        TotalAgreedFees = payableFees.Sum(fee => fee.Amount);
+        // Keep legacy company-level receipts in the account balance even when older records
+        // were not allocated to a specific fee. New collections remain fee-linked by the service.
         TotalCollections = collections.Where(collection => !collection.IsReversed).Sum(collection => collection.AmountReceived);
         OutstandingBalance = TotalAgreedFees - TotalCollections;
+
+        var feeTotalsByCurrency = payableFees
+            .GroupBy(fee => string.IsNullOrWhiteSpace(fee.Currency) ? "EGP" : fee.Currency, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key, group => group.Sum(fee => fee.Amount), StringComparer.OrdinalIgnoreCase);
+        var collectionTotalsByCurrency = collections
+            .Where(collection => !collection.IsReversed)
+            .GroupBy(collection =>
+                collection.FeeId is Guid feeId && feesById.TryGetValue(feeId, out var linkedFee) &&
+                !string.IsNullOrWhiteSpace(linkedFee.Currency)
+                    ? linkedFee.Currency
+                    : "EGP", StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key, group => group.Sum(collection => collection.AmountReceived), StringComparer.OrdinalIgnoreCase);
+        var currencyKeys = feeTotalsByCurrency.Keys
+            .Union(collectionTotalsByCurrency.Keys, StringComparer.OrdinalIgnoreCase)
+            .OrderBy(currency => currency, StringComparer.OrdinalIgnoreCase);
+        var currencySummaries = currencyKeys.Select(currency =>
+        {
+            var agreed = feeTotalsByCurrency.GetValueOrDefault(currency);
+            var collected = collectionTotalsByCurrency.GetValueOrDefault(currency);
+            return (Currency: currency, Agreed: agreed, Collected: collected, Outstanding: agreed - collected);
+        }).ToArray();
+        TotalAgreedFeesDisplay = string.Join("  |  ", currencySummaries.Select(item => $"{item.Agreed:N2} {item.Currency}"));
+        TotalCollectionsDisplay = string.Join("  |  ", currencySummaries.Select(item => $"{item.Collected:N2} {item.Currency}"));
+        OutstandingBalanceDisplay = string.Join("  |  ", currencySummaries.Select(item => $"{item.Outstanding:N2} {item.Currency}"));
+
+        AccountStatement.Clear();
+        var statementItems = new List<(DateOnly Date, int Order, string Type, string Description, string? Reference, string Currency, decimal Debit, decimal Credit)>();
+        foreach (var fee in payableFees)
+        {
+            statementItems.Add((
+                fee.FeeDate,
+                0,
+                Text("AccountStatementFee"),
+                fee.Description,
+                fee.Operation?.Description,
+                fee.Currency,
+                fee.Amount,
+                0m));
+        }
+
+        foreach (var collection in collections)
+        {
+            Fee? linkedFee = null;
+            if (collection.FeeId is Guid feeId && feesById.TryGetValue(feeId, out var existingFee))
+                linkedFee = existingFee;
+            var description = linkedFee?.Description ?? Text("AccountStatementUnallocatedCollection");
+            var currency = string.IsNullOrWhiteSpace(linkedFee?.Currency) ? "EGP" : linkedFee.Currency;
+            // Keep the original receipt credit visible, then post a matching debit reversal when applicable.
+            statementItems.Add((
+                collection.CollectionDate,
+                1,
+                Text("AccountStatementCollection"),
+                description,
+                collection.ReceiptNumber,
+                currency,
+                0m,
+                collection.AmountReceived));
+
+            if (collection.IsReversed)
+            {
+                var reversalDate = collection.UpdatedAtUtc == default
+                    ? collection.CollectionDate
+                    : DateOnly.FromDateTime(collection.UpdatedAtUtc.ToLocalTime());
+                statementItems.Add((
+                    reversalDate,
+                    2,
+                    Text("AccountStatementReversal"),
+                    description,
+                    collection.ReceiptNumber,
+                    currency,
+                    collection.AmountReceived,
+                    0m));
+            }
+        }
+
+        var balancesByCurrency = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in statementItems.OrderBy(item => item.Date).ThenBy(item => item.Order))
+        {
+            var currency = string.IsNullOrWhiteSpace(item.Currency) ? "EGP" : item.Currency;
+            var runningBalance = balancesByCurrency.GetValueOrDefault(currency) + item.Debit - item.Credit;
+            balancesByCurrency[currency] = runningBalance;
+            AccountStatement.Add(new CompanyAccountEntry
+            {
+                Date = item.Date,
+                Type = item.Type,
+                Description = item.Description,
+                Reference = item.Reference ?? string.Empty,
+                Currency = currency,
+                Debit = item.Debit,
+                Credit = item.Credit,
+                Balance = runningBalance
+            });
+        }
+    }
+
+    [RelayCommand]
+    public void PrintAccountStatement()
+    {
+        if (Company is null || AccountStatement.Count == 0)
+        {
+            _dialogs.Warning(Text("AccountStatementNoEntries"));
+            return;
+        }
+
+        var entries = AccountStatement
+            .Select(item => (item.Date, item.Type, item.Description, item.Reference, item.Currency, item.Debit, item.Credit, item.Balance))
+            .ToArray();
+        _dialogs.PrintCompanyAccountStatement(Company.DisplayName, entries);
     }
 
     [RelayCommand]
@@ -401,4 +549,17 @@ public partial class CompanyProfileViewModel : ObservableObject
     }
 
     private static string Text(string key) => LocalizationService.Instance.GetString(key);
+}
+
+
+public sealed class CompanyAccountEntry
+{
+    public DateOnly Date { get; init; }
+    public string Type { get; init; } = string.Empty;
+    public string Description { get; init; } = string.Empty;
+    public string Reference { get; init; } = string.Empty;
+    public string Currency { get; init; } = "EGP";
+    public decimal Debit { get; init; }
+    public decimal Credit { get; init; }
+    public decimal Balance { get; init; }
 }

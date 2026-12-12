@@ -15,7 +15,7 @@
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <Button Content="←" ToolTip="Back" Click="Back_Click" Style="{StaticResource SecondaryButtonStyle}" MinWidth="44" Margin="0,0,6,0"/>
                 <Button Content="→" ToolTip="Forward" Click="Forward_Click" Style="{StaticResource SecondaryButtonStyle}" MinWidth="44" Margin="0,0,6,0"/>
-                <Button Content="⟳" ToolTip="Refresh" Click="Refresh_Click" Style="{StaticResource SecondaryButtonStyle}" MinWidth="44"/>
+                <Button Content="⟳" ToolTip="Refresh" Click="Refresh_Click" Style="{StaticResource SecondaryButtonStyle}" MinWidth="44" Margin="0,0,6,0"/>
             </StackPanel>
         </Border>
 
@@ -29,7 +29,7 @@
         </Grid>
 
         <Border Grid.Row="2" Background="{StaticResource CanvasBrush}" BorderBrush="{StaticResource BorderBrushKey}" BorderThickness="0,1,0,0" Padding="10,5">
-            <TextBlock x:Name="StatusText" Text="{DynamicResource PortalManualSignIn}" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+            <TextBlock x:Name="StatusText" Text="{DynamicResource PortalConnecting}" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
         </Border>
     </Grid>
 </UserControl>

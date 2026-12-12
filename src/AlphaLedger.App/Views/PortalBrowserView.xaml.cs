@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using AlphaLedger.App.Localization;
+using AlphaLedger.App.Services;
 using Microsoft.Web.WebView2.Core;
 
 namespace AlphaLedger.App.Views;
@@ -30,6 +31,9 @@ public partial class PortalBrowserView : UserControl
     private bool _runtimeUnavailable;
     private bool _initializationStarted;
     private bool _eventsAttached;
+    private bool _extensionChangeSubscribed;
+    private readonly SemaphoreSlim _extensionSyncGate = new(1, 1);
+    private readonly HashSet<string> _autoLoginAttemptedUrls = new(StringComparer.OrdinalIgnoreCase);
     private Uri? _homeUri;
 
     private static Task<CoreWebView2Environment>? _environmentTask;
@@ -81,6 +85,12 @@ public partial class PortalBrowserView : UserControl
 
     private async void OnLoaded(object sender, RoutedEventArgs eventArgs)
     {
+        if (!_extensionChangeSubscribed)
+        {
+            BrowserExtensionStore.ConfigurationChanged += OnExtensionConfigurationChanged;
+            _extensionChangeSubscribed = true;
+        }
+
         if (_runtimeUnavailable)
             return;
 
@@ -117,6 +127,8 @@ public partial class PortalBrowserView : UserControl
                     await Browser.EnsureCoreWebView2Async(environment);
             }
 
+            await TrySyncBrowserExtensionsAsync();
+
             AttachCoreWebView2Events();
 
             _isInitialized = true;
@@ -128,6 +140,7 @@ public partial class PortalBrowserView : UserControl
             // environment instance). In that case CoreWebView2 is usable.
             if (Browser.CoreWebView2 is not null)
             {
+                await TrySyncBrowserExtensionsAsync();
                 AttachCoreWebView2Events();
                 _isInitialized = true;
                 NavigateToConfiguredPortal();
@@ -201,9 +214,14 @@ public partial class PortalBrowserView : UserControl
                     "AlphaLedger",
                     "WebView2");
                 Directory.CreateDirectory(userDataFolder);
+                var options = new CoreWebView2EnvironmentOptions
+                {
+                    AreBrowserExtensionsEnabled = true
+                };
                 _environmentTask = CoreWebView2Environment.CreateAsync(
                     browserExecutableFolder: null,
-                    userDataFolder: userDataFolder);
+                    userDataFolder: userDataFolder,
+                    options: options);
             }
             task = _environmentTask;
         }
@@ -224,9 +242,32 @@ public partial class PortalBrowserView : UserControl
 
     private void OnUnloaded(object sender, RoutedEventArgs eventArgs)
     {
-        // Keep the WebView2 instance and its event handlers intact for the
-        // lifetime of this control; detaching here would leave the browser
-        // without navigation status updates after a reload.
+        if (_extensionChangeSubscribed)
+        {
+            BrowserExtensionStore.ConfigurationChanged -= OnExtensionConfigurationChanged;
+            _extensionChangeSubscribed = false;
+        }
+    }
+
+    private async void OnExtensionConfigurationChanged(object? sender, EventArgs eventArgs)
+    {
+        if (!_isInitialized || Browser.CoreWebView2 is null)
+            return;
+
+        await TrySyncBrowserExtensionsAsync();
+    }
+
+    private async Task TrySyncBrowserExtensionsAsync()
+    {
+        try
+        {
+            await SyncBrowserExtensionsAsync();
+        }
+        catch (Exception ex)
+        {
+            LogExtensionError("Could not apply browser extension changes", ex);
+            StatusText.Text = $"Extension update failed: {ex.Message}";
+        }
     }
 
     private void NavigateToConfiguredPortal()
@@ -246,6 +287,7 @@ public partial class PortalBrowserView : UserControl
         }
 
         _homeUri = uri;
+        _autoLoginAttemptedUrls.Clear();
         Browser.CoreWebView2?.Navigate(uri.AbsoluteUri);
     }
 
@@ -263,6 +305,123 @@ public partial class PortalBrowserView : UserControl
 
     private void Refresh_Click(object sender, RoutedEventArgs eventArgs) => Browser.CoreWebView2?.Reload();
 
+    private async Task SyncBrowserExtensionsAsync()
+    {
+        await _extensionSyncGate.WaitAsync();
+        try
+        {
+            var profile = Browser.CoreWebView2?.Profile;
+            if (profile is null)
+                return;
+
+            var installed = (await profile.GetBrowserExtensionsAsync()).ToList();
+
+            // Finish removals requested in Settings, including removals made while
+            // the browser was closed.
+            foreach (var removed in BrowserExtensionStore.LoadRemoved())
+            {
+                var matches = installed.Where(extension =>
+                    !string.IsNullOrWhiteSpace(removed.ExtensionId)
+                    && string.Equals(extension.Id, removed.ExtensionId, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+                // Legacy entries have no saved ID. Only remove by name when
+                // exactly one installed extension can match the old entry.
+                if (string.IsNullOrWhiteSpace(removed.ExtensionId))
+                {
+                    var sameName = installed.Where(extension =>
+                        string.Equals(extension.Name, removed.Name, StringComparison.OrdinalIgnoreCase)).ToList();
+                    if (sameName.Count == 1)
+                        matches = sameName;
+                }
+
+                foreach (var extension in matches)
+                {
+                    await extension.RemoveAsync();
+                    installed.Remove(extension);
+                }
+
+                BrowserExtensionStore.CompleteRemoval(removed);
+            }
+
+            var configured = BrowserExtensionStore.Load()
+                .Where(entry => Directory.Exists(entry.FolderPath)
+                    && File.Exists(Path.Combine(entry.FolderPath, "manifest.json")))
+                .ToList();
+            var changed = false;
+
+            // Migrate older entries that predate ExtensionId. Name matching is
+            // accepted only when it is unambiguous on both sides.
+            foreach (var entry in configured.Where(item => string.IsNullOrWhiteSpace(item.ExtensionId)))
+            {
+                var sameNameEntries = configured.Count(item =>
+                    string.Equals(item.Name, entry.Name, StringComparison.OrdinalIgnoreCase));
+                var sameNameInstalled = installed.Where(extension =>
+                    string.Equals(extension.Name, entry.Name, StringComparison.OrdinalIgnoreCase)).ToList();
+                if (sameNameEntries == 1 && sameNameInstalled.Count == 1)
+                {
+                    entry.ExtensionId = sameNameInstalled[0].Id;
+                    changed = true;
+                }
+            }
+
+            foreach (var entry in configured)
+            {
+                var extension = !string.IsNullOrWhiteSpace(entry.ExtensionId)
+                    ? installed.FirstOrDefault(item =>
+                        string.Equals(item.Id, entry.ExtensionId, StringComparison.OrdinalIgnoreCase))
+                    : null;
+
+                if (extension is not null)
+                {
+                    await extension.EnableAsync(entry.IsEnabled);
+                    continue;
+                }
+
+                if (!entry.IsEnabled)
+                    continue;
+
+                try
+                {
+                    var added = await profile.AddBrowserExtensionAsync(entry.FolderPath);
+                    entry.ExtensionId = added.Id;
+                    installed.Add(added);
+                    changed = true;
+                }
+                catch (Exception ex)
+                {
+                    LogExtensionError($"Could not install browser extension '{entry.Name}'", ex);
+                    StatusText.Text = $"Could not install '{entry.Name}': {ex.Message}";
+                }
+            }
+
+            if (changed)
+                BrowserExtensionStore.Save(configured);
+        }
+        finally
+        {
+            _extensionSyncGate.Release();
+        }
+    }
+
+    private static void LogExtensionError(string message, Exception exception)
+    {
+        try
+        {
+            var logPath = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "AlphaLedger",
+                "webview2-error.log");
+            Directory.CreateDirectory(Path.GetDirectoryName(logPath)!);
+            File.AppendAllText(logPath, $"[{DateTime.Now:O}] {message}: {exception}\n");
+        }
+        catch
+        {
+        }
+
+        Debug.WriteLine($"{message}: {exception}");
+    }
+
     private void OnNavigationStarting(object? sender, CoreWebView2NavigationStartingEventArgs eventArgs)
     {
         if (!Uri.TryCreate(eventArgs.Uri, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
@@ -272,87 +431,118 @@ public partial class PortalBrowserView : UserControl
             return;
         }
 
-        StatusText.Text = LocalizationService.Instance.GetString("PortalManualSignIn");
+        StatusText.Text = LocalizationService.Instance.GetString("PortalConnecting");
     }
 
     private async void OnNavigationCompleted(object? sender, CoreWebView2NavigationCompletedEventArgs eventArgs)
     {
-        StatusText.Text = eventArgs.IsSuccess
-            ? LocalizationService.Instance.GetString("PortalManualSignIn")
-            : LocalizationService.Instance.GetString("PortalNavigationFailed");
-
-        if (eventArgs.IsSuccess && !string.IsNullOrWhiteSpace(PortalUsername))
+        if (!eventArgs.IsSuccess)
         {
-            try
-            {
-                var user = PortalUsername.Replace("\\", "\\\\").Replace("\"", "\\\"");
-                var pass = PortalPassword.Replace("\\", "\\\\").Replace("\"", "\\\"");
-                var script = $@"
-(function(){{
-  try {{
-    var inputs = document.querySelectorAll('input');
-    var u = null, p = null;
-    for (var i=0;i<inputs.length;i++){{
-      var t = (inputs[i].type||'').toLowerCase();
-      var n = (inputs[i].name||inputs[i].id||'').toLowerCase();
-      if (!u && (t==='text' || t==='email' || n.indexOf('user')>=0 || n.indexOf('login')>=0 || n.indexOf('email')>=0)) u = inputs[i];
-      if (!p && t==='password') p = inputs[i];
-    }}
-    if (u) {{ u.value = ""{user}""; u.dispatchEvent(new Event('input',{{bubbles:true}})); }}
-    if (p) {{ p.value = ""{pass}""; p.dispatchEvent(new Event('input',{{bubbles:true}})); }}
-  }} catch(e) {{}}
-}})();";
-                await Browser.CoreWebView2.ExecuteScriptAsync(script);
-                await TryClickSubmitAsync();
-            }
-            catch
-            {
-            }
+            StatusText.Text = LocalizationService.Instance.GetString("PortalNavigationFailed");
+            return;
         }
-    }
 
-    private async Task TryClickSubmitAsync()
-    {
         if (string.IsNullOrWhiteSpace(PortalUsername) || string.IsNullOrWhiteSpace(PortalPassword))
+        {
+            StatusText.Text = LocalizationService.Instance.GetString("PortalReady");
+            return;
+        }
+
+        if (!Uri.TryCreate(Browser.CoreWebView2?.Source, UriKind.Absolute, out var currentUri)
+            || currentUri.Scheme != Uri.UriSchemeHttps
+            || _homeUri is null
+            || !(string.Equals(currentUri.Host, _homeUri.Host, StringComparison.OrdinalIgnoreCase)
+                || currentUri.Host.EndsWith("." + _homeUri.Host, StringComparison.OrdinalIgnoreCase)))
+        {
+            // Never inject saved credentials into unrelated third-party pages.
+            StatusText.Text = LocalizationService.Instance.GetString("PortalReady");
+            return;
+        }
+
+        if (!_autoLoginAttemptedUrls.Add(currentUri.AbsoluteUri))
             return;
 
-        for (var attempt = 0; attempt < 10; attempt++)
+        try
         {
-            if (attempt > 0)
-                await Task.Delay(500);
-            if (Browser.CoreWebView2 is null)
-                return;
+            var user = System.Text.Json.JsonSerializer.Serialize(PortalUsername);
+            var pass = System.Text.Json.JsonSerializer.Serialize(PortalPassword);
+            var script = $$"""
+                (async function () {
+                    const username = {{user}};
+                    const password = {{pass}};
+                    const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+                    const visible = el => !!(el && (el.offsetWidth || el.offsetHeight || el.getClientRects().length));
+                    const setNativeValue = (el, value) => {
+                        const proto = el instanceof HTMLTextAreaElement
+                            ? HTMLTextAreaElement.prototype
+                            : HTMLInputElement.prototype;
+                        const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
+                        if (setter) setter.call(el, value);
+                        else el.value = value;
+                        el.dispatchEvent(new Event('input', { bubbles: true }));
+                        el.dispatchEvent(new Event('change', { bubbles: true }));
+                    };
 
-            try
+                    // Usually fills immediately; retry briefly if the portal renders its form asynchronously.
+                    for (let attempt = 0; attempt < 20; attempt++) {
+                        const inputs = Array.from(document.querySelectorAll('input')).filter(visible);
+                        const passwordInput = inputs.find(el => (el.type || '').toLowerCase() === 'password');
+                        const usernameInput = inputs.find(el => {
+                            if (!el || el === passwordInput ||
+                                ['hidden', 'submit', 'button', 'checkbox', 'radio', 'search'].includes((el.type || '').toLowerCase()))
+                                return false;
+                            const hint = [el.name, el.id, el.autocomplete, el.getAttribute('aria-label'), el.placeholder]
+                                .join(' ').toLowerCase();
+                            return el.autocomplete === 'username' ||
+                                /user|login|email|e-mail|account|tax.?id|username/.test(hint) ||
+                                ['text', 'email', 'tel'].includes((el.type || '').toLowerCase());
+                        });
+
+                        if (usernameInput && passwordInput && !usernameInput.disabled && !passwordInput.disabled) {
+                            setNativeValue(usernameInput, username);
+                            setNativeValue(passwordInput, password);
+
+                            const form = passwordInput.form || usernameInput.form;
+                            const scope = form || document;
+                            const submit = scope.querySelector('button[type="submit"], input[type="submit"]') ||
+                                Array.from(scope.querySelectorAll('button')).find(button =>
+                                    /login|sign in|دخول|تسجيل/.test((button.innerText || button.value || '').toLowerCase()));
+
+                            if (submit && !submit.disabled) {
+                                submit.click();
+                                return 'SUBMITTED';
+                            }
+                            if (form && typeof form.requestSubmit === 'function') {
+                                form.requestSubmit();
+                                return 'SUBMITTED';
+                            }
+                            return 'FIELDS_FILLED_NO_SUBMIT';
+                        }
+                        await sleep(50);
+                    }
+                    return 'LOGIN_FORM_NOT_FOUND';
+                })();
+                """;
+
+            var result = await Browser.CoreWebView2!.ExecuteScriptAsync(script);
+            if (result.Contains("SUBMITTED", StringComparison.Ordinal))
             {
-                const string script = @"
-(function(){
-  try {
-    var btn = null;
-    var candidates = document.querySelectorAll('button,input[type=""submit""],input[type=""button""]');
-    for (var i=0;i<candidates.length;i++) {
-      var el = candidates[i];
-      var txt = (el.innerText||el.value||'').toLowerCase();
-      if (txt.indexOf('login')>=0 || txt.indexOf('sign')>=0 || txt.indexOf('دخول')>=0 || txt.indexOf('تسجيل')>=0 || txt.indexOf('submit')>=0) { btn = el; break; }
-    }
-    if (!btn) {
-      var forms = document.querySelectorAll('form');
-      if (forms.length > 0) {
-        var fs = forms[0].querySelectorAll('button,input[type=""submit""]');
-        if (fs.length > 0) btn = fs[0];
-      }
-    }
-    if (btn) { btn.click(); return 'CLICKED'; }
-    return 'NOBUTTON';
-  } catch(e) { return 'ERROR:' + e.message; }
-})();";
-                var result = await Browser.CoreWebView2.ExecuteScriptAsync(script);
-                if (result is not null && result.Contains("CLICKED"))
-                    return;
+                StatusText.Text = LocalizationService.Instance.GetString("PortalConnecting");
+                return;
             }
-            catch
+
+            if (result.Contains("FIELDS_FILLED_NO_SUBMIT", StringComparison.Ordinal))
             {
+                StatusText.Text = LocalizationService.Instance.GetString("PortalLoginNeedsReview");
+                return;
             }
+
+            StatusText.Text = LocalizationService.Instance.GetString("PortalReady");
+        }
+        catch (Exception ex)
+        {
+            LogExtensionError("Automatic portal sign-in failed", ex);
+            StatusText.Text = LocalizationService.Instance.GetString("PortalLoginNeedsReview");
         }
     }
 

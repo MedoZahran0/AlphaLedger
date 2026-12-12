@@ -57,22 +57,10 @@
 
         <!-- Simple company work hub; detailed records live under Company details. -->
         <TabControl Grid.Row="1" Margin="12" Background="White">
-            <TabItem Header="{DynamicResource CompanyProfileWorkflow}">
+<TabItem Header="{DynamicResource CompanyProfileWorkflow}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="16">
-                        <Border Background="White" BorderBrush="{StaticResource BorderBrushKey}" BorderThickness="1" CornerRadius="6" Padding="14" Margin="0,0,0,12">
-                            <Grid>
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-                                    <TextBlock Text="{DynamicResource CompanyProfileChooseYear}" FontWeight="Bold" Foreground="{StaticResource NavyBrush}"/>
-                                    <TextBlock Text="{DynamicResource CompanyProfileWorkflowHint}" FontSize="11.5" Foreground="{StaticResource MutedBrush}" Margin="0,3,0,0"/>
-                                </StackPanel>
-                                <ComboBox Grid.Column="1" ItemsSource="{Binding FiscalYears}" SelectedItem="{Binding SelectedFiscalYear, Mode=TwoWay}"
-                                          DisplayMemberPath="YearLabel" MinWidth="220" VerticalAlignment="Center" Margin="8,0"/>
-                                <Button Grid.Column="2" Content="{DynamicResource FiscalYearsTitle}" Command="{Binding OpenFiscalYearsCommand}"
-                                        Style="{StaticResource SecondaryButtonStyle}" VerticalAlignment="Center" Margin="8,0,0,0"/>
-                            </Grid>
-                        </Border>
+                        
 
                         <UniformGrid Columns="2">
                             <Border Background="White" BorderBrush="{StaticResource BorderBrushKey}" BorderThickness="1" CornerRadius="6" Padding="14" Margin="0,0,8,8">
@@ -92,8 +80,8 @@
                             <Border Background="White" BorderBrush="{StaticResource BorderBrushKey}" BorderThickness="1" CornerRadius="6" Padding="14" Margin="0,0,8,8">
                                 <StackPanel>
                                     <TextBlock Text="{DynamicResource CompanyProfileFeesCollections}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource NavyBrush}"/>
-                                    <TextBlock Margin="0,8,0,2"><Run Text="{DynamicResource DashboardOutstandingLabel}"/><Run Text=" "/><Run Text="{Binding OutstandingBalance, StringFormat={}{0:N2}}"/></TextBlock>
-                                    <TextBlock Margin="0,0,0,10" Foreground="{StaticResource MutedBrush}"><Run Text="{DynamicResource DashboardCollectionsActual}"/><Run Text=" "/><Run Text="{Binding TotalCollections, StringFormat={}{0:N2}}"/></TextBlock>
+                                    <TextBlock Margin="0,8,0,2"><Run Text="{DynamicResource DashboardOutstandingLabel}"/><Run Text=" "/><Run Text="{Binding OutstandingBalanceDisplay}"/></TextBlock>
+                                    <TextBlock Margin="0,0,0,10" Foreground="{StaticResource MutedBrush}"><Run Text="{DynamicResource DashboardCollectionsActual}"/><Run Text=" "/><Run Text="{Binding TotalCollectionsDisplay}"/></TextBlock>
                                     <WrapPanel>
                                         <Button Content="{DynamicResource CompanyProfileManageFinancials}" Command="{Binding OpenFinancialsCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,6,0"/>
                                         <Button Content="{DynamicResource CompanyProfileAddFee}" Command="{Binding AddFeeCommand}" Style="{StaticResource SecondaryButtonStyle}"/>
@@ -111,89 +99,7 @@
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
-
-            <TabItem Header="{DynamicResource CompanyProfileDetails}">
-              <TabControl Margin="8" Background="White">
-            <!-- Tab 1: Basic Info -->
-            <TabItem Header="{DynamicResource CompanyProfileBasicInfo}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20">
-                    <Grid MaxWidth="900" HorizontalAlignment="Stretch">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-
-                        <!-- Right Column -->
-                        <StackPanel Grid.Column="0" Margin="0,0,15,0">
-                            <TextBlock Text="{DynamicResource CompanyProfileEstablishedActivity}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource NavyBrush}" Margin="0,0,0,12"/>
-
-                            <TextBlock Text="{DynamicResource CompanyEditEnglishName}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"/>
-                            <TextBox Text="{Binding Company.EnglishName, Mode=OneWay}" IsReadOnly="True" Margin="0,0,0,10"/>
-
-                            <TextBlock Text="{DynamicResource CompanyEditBusinessActivity}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"/>
-                            <TextBox Text="{Binding Company.BusinessActivity, Mode=OneWay}" IsReadOnly="True" Margin="0,0,0,10"/>
-
-                            <TextBlock Text="{DynamicResource CompanyEditLegalForm}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"/>
-                            <TextBox Text="{Binding Company.LegalForm, Mode=OneWay}" IsReadOnly="True" Margin="0,0,0,10"/>
-
-                            <TextBlock Text="{DynamicResource CompanyEditClientSince}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"/>
-                            <TextBox Text="{Binding Company.ClientSince, Mode=OneWay, StringFormat='{}{0:d}'}" IsReadOnly="True" Margin="0,0,0,10"/>
-
-                            <TextBlock Text="{DynamicResource CompanyEditFeeAgreement}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"/>
-                            <TextBox Text="{Binding Company.FeeAgreementDetails, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" Height="70" Margin="0,0,0,10"/>
-                        </StackPanel>
-
-                        <!-- Left Column -->
-                        <StackPanel Grid.Column="1" Margin="15,0,0,0">
-                            <TextBlock Text="{DynamicResource CompanyProfileContacts}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource NavyBrush}" Margin="0,0,0,12"/>
-
-                            <TextBlock Text="{DynamicResource CompanyEditAddress}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"/>
-                            <TextBox Text="{Binding Company.Address, Mode=OneWay}" IsReadOnly="True" Margin="0,0,0,10"/>
-
-                            <TextBlock Text="{DynamicResource CompanyEditPhone}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"/>
-                            <TextBox Text="{Binding Company.PhoneNumbers, Mode=OneWay}" IsReadOnly="True" Margin="0,0,0,10"/>
-
-                            <TextBlock Text="{DynamicResource CompanyEditEmail}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"/>
-                            <TextBox Text="{Binding Company.Email, Mode=OneWay}" IsReadOnly="True" Margin="0,0,0,10"/>
-
-                            <TextBlock Text="{DynamicResource CompanyEditContactPerson}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"/>
-                            <TextBox Text="{Binding Company.ContactPerson, Mode=OneWay}" IsReadOnly="True" Margin="0,0,0,10"/>
-
-                            <TextBlock Text="{DynamicResource CompanyEditInternalNotes}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"/>
-                            <TextBox Text="{Binding Company.InternalNotes, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" Height="70" Margin="0,0,0,10"/>
-                        </StackPanel>
-                    </Grid>
-                </ScrollViewer>
-            </TabItem>
-
-            <!-- Tab 2: Fiscal Years -->
-            <TabItem Header="{DynamicResource CompanyProfileFiscalYears}">
-                <Grid Margin="16">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-
-                    <DockPanel Grid.Row="0" Margin="0,0,0,10">
-                        <Button Content="{DynamicResource FiscalYearsTitle}" Command="{Binding OpenFiscalYearsCommand}" DockPanel.Dock="Right" Style="{StaticResource PrimaryButtonStyle}"/>
-                        <TextBlock Text="{DynamicResource CompanyProfileFiscalYearsDescription}" FontWeight="SemiBold" FontSize="12.5" Foreground="{StaticResource NavyBrush}" VerticalAlignment="Center"/>
-                    </DockPanel>
-
-                    <DataGrid Grid.Row="1" ItemsSource="{Binding FiscalYears}">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="{DynamicResource FiscalYearsYearLabel}" Binding="{Binding YearLabel}" Width="110" FontWeight="Bold"/>
-                            <DataGridTextColumn Header="{DynamicResource FiscalYearsStartDate}" Binding="{Binding StartDate, StringFormat='{}{0:d}'}" Width="120"/>
-                            <DataGridTextColumn Header="{DynamicResource FiscalYearsEndDate}" Binding="{Binding EndDate, StringFormat='{}{0:d}'}" Width="120"/>
-                            <DataGridTextColumn Header="{DynamicResource FiscalYearsStatus}" Binding="{Binding Status, Converter={StaticResource EnumToDisplayConverter}}" Width="100"/>
-                            <DataGridTextColumn Header="{DynamicResource CompanyProfileFiscalYearFolder}" Binding="{Binding FolderPath}" Width="*"/>
-                            <DataGridTextColumn Header="{DynamicResource FiscalYearsNotes}" Binding="{Binding Notes}" Width="180"/>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </Grid>
-            </TabItem>
-
-            <!-- Tab 3: Operations & Services -->
-            <TabItem Header="{DynamicResource CompanyProfileOperations}">
+<TabItem Header="{DynamicResource CompanyProfileOperations}">
                 <Grid Margin="16">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -210,13 +116,120 @@
                             <DataGridTextColumn Header="{DynamicResource OperationsTaxPeriod}" Binding="{Binding TaxPeriod}" Width="110"/>
                             <DataGridTextColumn Header="{DynamicResource OperationsDueDate}" Binding="{Binding DueDate, StringFormat='{}{0:d}'}" Width="130"/>
                             <DataGridTextColumn Header="{DynamicResource OperationsStatus}" Binding="{Binding Status, Converter={StaticResource EnumToDisplayConverter}}" Width="150"/>
+                                                    <DataGridTemplateColumn Header="{DynamicResource CompanyProfileAddFee}" Width="Auto">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="{DynamicResource CompanyProfileAddFee}"
+                                                Command="{Binding DataContext.AddFeeFromOperationCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"
+                                                Style="{StaticResource SecondaryButtonStyle}"
+                                                Padding="8,3"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+</DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+<TabItem Header="{DynamicResource CompanyProfileFeesCollections}">
+                <Grid Margin="16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="1.1*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="1.2*"/>
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0" Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" FontWeight="SemiBold"><Run Text="{DynamicResource DashboardTotalFees}"/><Run Text=" "/><Run Text="{Binding TotalAgreedFeesDisplay}"/></TextBlock>
+                        <TextBlock Grid.Column="1" FontWeight="SemiBold"><Run Text="{DynamicResource DashboardCollectionsActual}"/><Run Text=" "/><Run Text="{Binding TotalCollectionsDisplay}"/></TextBlock>
+                        <TextBlock Grid.Column="2" FontWeight="Bold" Foreground="{StaticResource DangerBrush}"><Run Text="{DynamicResource DashboardOutstandingLabel}"/><Run Text="{Binding OutstandingBalanceDisplay}"/></TextBlock>
+                        <Button Grid.Column="3" Content="{DynamicResource CompanyProfileAddFee}" Command="{Binding AddFeeCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="8,0,0,0"/>
+                        <Button Grid.Column="4" Content="{DynamicResource CompanyProfileManageFinancials}" Command="{Binding OpenFinancialsCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="8,0,0,0"/>
+                    </Grid>
+                    <TextBlock Grid.Row="1" Text="{DynamicResource CompanyProfileFeesSection}" FontWeight="Bold" Margin="0,0,0,6"/>
+                    <DataGrid Grid.Row="2" ItemsSource="{Binding Fees}" AutoGenerateColumns="False" CanUserAddRows="False" Margin="0,0,0,8">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{DynamicResource FeeHeaderDescription}" Binding="{Binding Description}" Width="2*"/>
+                            <DataGridTextColumn Header="{DynamicResource OperationsHeaderDescription}" Binding="{Binding Operation.Description}" Width="2*"/>
+                            <DataGridTextColumn Header="{DynamicResource FeeHeaderAmount}" Binding="{Binding Amount, StringFormat='{}{0:N2}'}" Width="130"/>
+                            <DataGridTextColumn Header="{DynamicResource FeeHeaderCurrency}" Binding="{Binding Currency}" Width="90"/>
+                            <DataGridTextColumn Header="{DynamicResource FeeHeaderDueDate}" Binding="{Binding DueDate, StringFormat='{}{0:d}'}" Width="130"/>
+                            <DataGridTextColumn Header="{DynamicResource FeeHeaderStatus}" Binding="{Binding Status, Converter={StaticResource EnumToDisplayConverter}}" Width="150"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock Grid.Row="3" Text="{DynamicResource CollectionHistoryTitle}" FontWeight="Bold" Margin="0,0,0,6"/>
+                    <DockPanel Grid.Row="5" Margin="0,12,0,6">
+                        <Button DockPanel.Dock="Right" Content="{DynamicResource AccountStatementPrint}" Command="{Binding PrintAccountStatementCommand}" Style="{StaticResource SecondaryButtonStyle}"/>
+                        <TextBlock Text="{DynamicResource AccountStatementTitle}" FontWeight="Bold" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <DataGrid Grid.Row="6" ItemsSource="{Binding AccountStatement}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{DynamicResource AccountStatementDate}" Binding="{Binding Date, StringFormat='{}{0:dd/MM/yyyy}'}" Width="110"/>
+                            <DataGridTextColumn Header="{DynamicResource AccountStatementType}" Binding="{Binding Type}" Width="130"/>
+                            <DataGridTextColumn Header="{DynamicResource AccountStatementDescription}" Binding="{Binding Description}" Width="2*"/>
+                            <DataGridTextColumn Header="{DynamicResource AccountStatementReference}" Binding="{Binding Reference}" Width="*"/>
+                            <DataGridTextColumn Header="{DynamicResource AccountStatementCurrency}" Binding="{Binding Currency}" Width="75"/>
+                            <DataGridTextColumn Header="{DynamicResource AccountStatementDebit}" Binding="{Binding Debit, StringFormat='{}{0:N2}'}" Width="110"/>
+                            <DataGridTextColumn Header="{DynamicResource AccountStatementCredit}" Binding="{Binding Credit, StringFormat='{}{0:N2}'}" Width="110"/>
+                            <DataGridTextColumn Header="{DynamicResource AccountStatementBalance}" Binding="{Binding Balance, StringFormat='{}{0:N2}'}" Width="120"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <DataGrid Grid.Row="4" ItemsSource="{Binding Collections}" AutoGenerateColumns="False" CanUserAddRows="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{DynamicResource CollectionHeaderDate}" Binding="{Binding CollectionDate, StringFormat='{}{0:d}'}" Width="130"/>
+                            <DataGridTextColumn Header="{DynamicResource FeeHeaderDescription}" Binding="{Binding Fee.Description}" Width="2*"/>
+                            <DataGridTextColumn Header="{DynamicResource CollectionHeaderAmount}" Binding="{Binding AmountReceived, StringFormat='{}{0:N2}'}" Width="130"/>
+                            <DataGridTextColumn Header="{DynamicResource CollectionHeaderMethod}" Binding="{Binding PaymentMethod}" Width="*"/>
+                            <DataGridTextColumn Header="{DynamicResource CollectionHeaderReceipt}" Binding="{Binding ReceiptNumber}" Width="150"/>
+                            <DataGridTemplateColumn Header="{DynamicResource CollectionHeaderStatus}" Width="130">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                    <TextBlock>
+                                        <TextBlock.Style><Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="{DynamicResource CollectionStatusActive}"/>
+                                            <Style.Triggers><DataTrigger Binding="{Binding IsReversed}" Value="True"><Setter Property="Text" Value="{DynamicResource CollectionStatusReversed}"/></DataTrigger></Style.Triggers>
+                                        </Style></TextBlock.Style>
+                                    </TextBlock>
+                                </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
                         </DataGrid.Columns>
                     </DataGrid>
                 </Grid>
             </TabItem>
-
-            <TabItem Header="{DynamicResource CompanyProfilePortals}">
-                <Grid Margin="12">
+<TabItem Header="{DynamicResource CompanyProfileTaxReturns}">
+                <Grid Margin="16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                        <Button Content="{DynamicResource CompanyProfileManageTaxReturns}" Command="{Binding OpenTaxReturnsCommand}" DockPanel.Dock="Right" Style="{StaticResource PrimaryButtonStyle}"/>
+                        <TextBlock Text="{DynamicResource CompanyProfileTaxReturnsDesc}" FontSize="12.5" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding TaxReturns}" AutoGenerateColumns="False" CanUserAddRows="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{DynamicResource TaxReturnsTaxType}" Binding="{Binding TaxType}" Width="*"/>
+                            <DataGridTextColumn Header="{DynamicResource TaxReturnsTaxPeriod}" Binding="{Binding TaxPeriod}" Width="140"/>
+                            <DataGridTextColumn Header="{DynamicResource TaxReturnsHeaderDueDate}" Binding="{Binding FilingDueDate, StringFormat='{}{0:d}'}" Width="140"/>
+                            <DataGridTextColumn Header="{DynamicResource TaxReturnsHeaderFilingStatus}" Binding="{Binding FilingStatus, Converter={StaticResource EnumToDisplayConverter}}" Width="160"/>
+                            <DataGridTextColumn Header="{DynamicResource TaxReturnsSubmissionDate}" Binding="{Binding SubmissionDate, StringFormat='{}{0:d}'}" Width="140"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+            <TabItem Header="{DynamicResource CompanyProfileDocuments}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="12">
+                        <Grid Margin="12">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
@@ -272,90 +285,7 @@
                         </StackPanel>
                     </Border>
                 </Grid>
-            </TabItem>
-
-            <!-- Tab 4: Tax Returns -->
-            <TabItem Header="{DynamicResource CompanyProfileTaxReturns}">
-                <Grid Margin="16">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-                    <DockPanel Grid.Row="0" Margin="0,0,0,10">
-                        <Button Content="{DynamicResource CompanyProfileManageTaxReturns}" Command="{Binding OpenTaxReturnsCommand}" DockPanel.Dock="Right" Style="{StaticResource PrimaryButtonStyle}"/>
-                        <TextBlock Text="{DynamicResource CompanyProfileTaxReturnsDesc}" FontSize="12.5" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
-                    </DockPanel>
-                    <DataGrid Grid.Row="1" ItemsSource="{Binding TaxReturns}" AutoGenerateColumns="False" CanUserAddRows="False">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="{DynamicResource TaxReturnsTaxType}" Binding="{Binding TaxType}" Width="*"/>
-                            <DataGridTextColumn Header="{DynamicResource TaxReturnsTaxPeriod}" Binding="{Binding TaxPeriod}" Width="140"/>
-                            <DataGridTextColumn Header="{DynamicResource TaxReturnsHeaderDueDate}" Binding="{Binding FilingDueDate, StringFormat='{}{0:d}'}" Width="140"/>
-                            <DataGridTextColumn Header="{DynamicResource TaxReturnsHeaderFilingStatus}" Binding="{Binding FilingStatus, Converter={StaticResource EnumToDisplayConverter}}" Width="160"/>
-                            <DataGridTextColumn Header="{DynamicResource TaxReturnsSubmissionDate}" Binding="{Binding SubmissionDate, StringFormat='{}{0:d}'}" Width="140"/>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </Grid>
-            </TabItem>
-
-            <!-- Tab 5: Fees & Collections -->
-            <TabItem Header="{DynamicResource CompanyProfileFeesCollections}">
-                <Grid Margin="16">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-                    <Grid Grid.Row="0" Margin="0,0,0,12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" FontWeight="SemiBold"><Run Text="{DynamicResource DashboardTotalFees}"/><Run Text=" "/><Run Text="{Binding TotalAgreedFees, StringFormat={}{0:N2}}"/></TextBlock>
-                        <TextBlock Grid.Column="1" FontWeight="SemiBold"><Run Text="{DynamicResource DashboardCollectionsActual}"/><Run Text=" "/><Run Text="{Binding TotalCollections, StringFormat={}{0:N2}}"/></TextBlock>
-                        <TextBlock Grid.Column="2" FontWeight="Bold" Foreground="{StaticResource DangerBrush}"><Run Text="{DynamicResource DashboardOutstandingLabel}"/><Run Text="{Binding OutstandingBalance, StringFormat={}{0:N2}}"/></TextBlock>
-                        <Button Grid.Column="3" Content="{DynamicResource CompanyProfileAddFee}" Command="{Binding AddFeeCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="8,0,0,0"/>
-                        <Button Grid.Column="4" Content="{DynamicResource CompanyProfileManageFinancials}" Command="{Binding OpenFinancialsCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="8,0,0,0"/>
-                    </Grid>
-                    <TextBlock Grid.Row="1" Text="{DynamicResource CompanyProfileFeesSection}" FontWeight="Bold" Margin="0,0,0,6"/>
-                    <DataGrid Grid.Row="2" ItemsSource="{Binding Fees}" AutoGenerateColumns="False" CanUserAddRows="False" Margin="0,0,0,8">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="{DynamicResource FeeHeaderDescription}" Binding="{Binding Description}" Width="*"/>
-                            <DataGridTextColumn Header="{DynamicResource FeeHeaderAmount}" Binding="{Binding Amount, StringFormat='{}{0:N2}'}" Width="130"/>
-                            <DataGridTextColumn Header="{DynamicResource FeeHeaderCurrency}" Binding="{Binding Currency}" Width="90"/>
-                            <DataGridTextColumn Header="{DynamicResource FeeHeaderDueDate}" Binding="{Binding DueDate, StringFormat='{}{0:d}'}" Width="130"/>
-                            <DataGridTextColumn Header="{DynamicResource FeeHeaderStatus}" Binding="{Binding Status, Converter={StaticResource EnumToDisplayConverter}}" Width="150"/>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                    <TextBlock Grid.Row="3" Text="{DynamicResource CollectionHistoryTitle}" FontWeight="Bold" Margin="0,0,0,6"/>
-                    <DataGrid Grid.Row="4" ItemsSource="{Binding Collections}" AutoGenerateColumns="False" CanUserAddRows="False">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="{DynamicResource CollectionHeaderDate}" Binding="{Binding CollectionDate, StringFormat='{}{0:d}'}" Width="130"/>
-                            <DataGridTextColumn Header="{DynamicResource CollectionHeaderAmount}" Binding="{Binding AmountReceived, StringFormat='{}{0:N2}'}" Width="130"/>
-                            <DataGridTextColumn Header="{DynamicResource CollectionHeaderMethod}" Binding="{Binding PaymentMethod}" Width="*"/>
-                            <DataGridTextColumn Header="{DynamicResource CollectionHeaderReceipt}" Binding="{Binding ReceiptNumber}" Width="150"/>
-                            <DataGridTemplateColumn Header="{DynamicResource CollectionHeaderStatus}" Width="130">
-                                <DataGridTemplateColumn.CellTemplate><DataTemplate>
-                                    <TextBlock>
-                                        <TextBlock.Style><Style TargetType="TextBlock">
-                                            <Setter Property="Text" Value="{DynamicResource CollectionStatusActive}"/>
-                                            <Style.Triggers><DataTrigger Binding="{Binding IsReversed}" Value="True"><Setter Property="Text" Value="{DynamicResource CollectionStatusReversed}"/></DataTrigger></Style.Triggers>
-                                        </Style></TextBlock.Style>
-                                    </TextBlock>
-                                </DataTemplate></DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </Grid>
-            </TabItem>
-
-            <!-- Tab 6: Documents & Folder -->
-            <TabItem Header="{DynamicResource CompanyProfileDocuments}">
-                <ScrollViewer Padding="20">
+                        <ScrollViewer Padding="20">
                     <StackPanel MaxWidth="850">
                         <Border Background="#F8FAFC" BorderBrush="{StaticResource BorderBrushKey}" BorderThickness="1" Padding="14" Margin="0,0,0,16">
                             <StackPanel>
@@ -373,8 +303,8 @@
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
-            </TabItem>
-              </TabControl>
+                    </StackPanel>
+                </ScrollViewer>
             </TabItem>
         </TabControl>
     </Grid>
