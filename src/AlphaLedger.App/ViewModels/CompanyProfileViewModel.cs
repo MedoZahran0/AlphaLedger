@@ -423,7 +423,7 @@ public partial class CompanyProfileViewModel : ObservableObject
     {
         if (Company is null || AccountStatement.Count == 0)
         {
-            _dialogs.Warning(Text("CommonNoData"));
+            _dialogs.Warning(Text("AccountStatementNoEntries"));
             return;
         }
 
