@@ -672,6 +672,17 @@
     <system:String x:Key="PortalGo">انتقال</system:String>
     <system:String x:Key="PortalOpenExternal">فتح في المتصفح الخارجي</system:String>
     <system:String x:Key="PortalRuntimeUnavailable">بيئة WebView2 غير متاحة. ثبّت WebView2 أو افتح البوابة في المتصفح الخارجي.</system:String>
+    <system:String x:Key="SettingsExtensionsTitle">الإضافات</system:String>
+    <system:String x:Key="SettingsExtensionsDescription">أضف إضافات المتصفح من المجلدات الموجودة على جهازك، وتحكم في تشغيلها داخل متصفح بوابات الضرائب.</system:String>
+    <system:String x:Key="SettingsExtensionsAdd">إضافة من مجلد</system:String>
+    <system:String x:Key="SettingsExtensionsApplyHint">تُطبّق التغييرات عند فتح المتصفح أو إعادة فتحه.</system:String>
+    <system:String x:Key="SettingsExtensionsEnabled">مفعّلة</system:String>
+    <system:String x:Key="SettingsExtensionsRemove">إزالة</system:String>
+    <system:String x:Key="SettingsExtensionsEmpty">لا توجد إضافات مضافة حتى الآن.</system:String>
+    <system:String x:Key="SettingsExtensionsChooseFolder">اختر مجلد الإضافة الذي يحتوي على manifest.json</system:String>
+    <system:String x:Key="SettingsExtensionsTrustWarning">تنبيه أمني: قد تتمكن الإضافة من قراءة محتوى المواقع التي تزورها. أضف الإضافات من مصادر موثوقة فقط. هل تريد المتابعة؟</system:String>
+    <system:String x:Key="SettingsExtensionsAddFailed">تعذرت إضافة الإضافة:</system:String>
+    <system:String x:Key="SettingsExtensionsRemoveConfirm">هل تريد إزالة هذه الإضافة من Alpha Ledger؟</system:String>
     <system:String x:Key="PortalExtensionsButton">إضافة أداة</system:String>
     <system:String x:Key="PortalExtensionsChooseFolder">اختر مجلد الإضافة الذي يحتوي على manifest.json</system:String>
     <system:String x:Key="PortalExtensionsNotReady">انتظر حتى يكتمل تحميل المتصفح ثم حاول مرة أخرى.</system:String>
