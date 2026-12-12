@@ -376,7 +376,7 @@ public partial class CompanyProfileViewModel : ObservableObject
             statementItems.Add((
                 fee.FeeDate,
                 0,
-                Text("DashboardTotalFees"),
+                Text("AccountStatementFee"),
                 fee.Description,
                 fee.Operation?.Description,
                 fee.Currency,
@@ -390,7 +390,7 @@ public partial class CompanyProfileViewModel : ObservableObject
             statementItems.Add((
                 collection.CollectionDate,
                 collection.IsReversed ? 2 : 1,
-                collection.IsReversed ? Text("CollectionStatusReversed") : Text("CollectionHistoryTitle"),
+                collection.IsReversed ? Text("AccountStatementReversal") : Text("AccountStatementCollection"),
                 fee.Description,
                 collection.ReceiptNumber,
                 fee.Currency,
