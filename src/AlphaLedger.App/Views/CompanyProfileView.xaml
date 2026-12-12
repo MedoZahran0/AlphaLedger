@@ -151,8 +151,8 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" FontWeight="SemiBold"><Run Text="{DynamicResource DashboardTotalFees}"/><Run Text=" "/><Run Text="{Binding TotalAgreedFeesDisplay}"/></TextBlock>
-                        <TextBlock Grid.Column="1" FontWeight="SemiBold"><Run Text="{DynamicResource DashboardCollectionsActual}"/><Run Text=" "/><Run Text="{Binding TotalCollections, StringFormat={}{0:N2}}"/></TextBlock>
-                        <TextBlock Grid.Column="2" FontWeight="Bold" Foreground="{StaticResource DangerBrush}"><Run Text="{DynamicResource DashboardOutstandingLabel}"/><Run Text="{Binding OutstandingBalance, StringFormat={}{0:N2}}"/></TextBlock>
+                        <TextBlock Grid.Column="1" FontWeight="SemiBold"><Run Text="{DynamicResource DashboardCollectionsActual}"/><Run Text=" "/><Run Text="{Binding TotalCollectionsDisplay}"/></TextBlock>
+                        <TextBlock Grid.Column="2" FontWeight="Bold" Foreground="{StaticResource DangerBrush}"><Run Text="{DynamicResource DashboardOutstandingLabel}"/><Run Text="{Binding OutstandingBalanceDisplay}"/></TextBlock>
                         <Button Grid.Column="3" Content="{DynamicResource CompanyProfileAddFee}" Command="{Binding AddFeeCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="8,0,0,0"/>
                         <Button Grid.Column="4" Content="{DynamicResource CompanyProfileManageFinancials}" Command="{Binding OpenFinancialsCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="8,0,0,0"/>
                     </Grid>
