@@ -443,6 +443,8 @@
     <system:String x:Key="AppLockIncorrectPassword">The password is incorrect. Try again.</system:String>
     <system:String x:Key="AppLockSaveFailed">The password could not be saved:</system:String>
     <system:String x:Key="AppLockSetupTitle">Create a password for Alpha Ledger</system:String>
+    <system:String x:Key="AppLockShowPassword">Show</system:String>
+    <system:String x:Key="AppLockHidePassword">Hide</system:String>
     <system:String x:Key="AppLockPasswordHint">At least 4 characters.</system:String>
     <system:String x:Key="AppLockWorking">Working…</system:String>
     <system:String x:Key="AppLockBrandTagline">A complete accounting system to manage your business and data with confidence.</system:String>
