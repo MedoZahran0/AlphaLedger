@@ -669,6 +669,14 @@
     <system:String x:Key="PortalGo">Go</system:String>
     <system:String x:Key="PortalOpenExternal">Open in Browser</system:String>
     <system:String x:Key="PortalRuntimeUnavailable">The Microsoft WebView2 Runtime is unavailable. Install the WebView2 Runtime or open the portal externally.</system:String>
+    <system:String x:Key="PortalExtensionsButton">Add tool</system:String>
+    <system:String x:Key="PortalExtensionsChooseFolder">Select the unpacked extension folder containing manifest.json</system:String>
+    <system:String x:Key="PortalExtensionsNotReady">Wait for the browser to finish loading, then try again.</system:String>
+    <system:String x:Key="PortalExtensionsManifestMissing">The selected folder does not contain a valid manifest.json file.</system:String>
+    <system:String x:Key="PortalExtensionsTrustWarning">Security notice: extensions may access the content of websites you visit. Install only extensions from sources you trust. Continue?</system:String>
+    <system:String x:Key="PortalExtensionsInstalledStatus">Extension installed: {0}</system:String>
+    <system:String x:Key="PortalExtensionsInstalledMessage">{0} was installed in the Alpha Ledger embedded browser.</system:String>
+    <system:String x:Key="PortalExtensionsInstallFailed">The extension could not be installed:</system:String>
     <system:String x:Key="PortalManualSignIn">Sign in manually. Alpha Ledger does not bypass security challenges or submit tax transactions.</system:String>
     <system:String x:Key="PortalSelectAccount">Select or add a portal account.</system:String>
     <system:String x:Key="PortalInvalidHttpsUrl">Enter a valid HTTPS address.</system:String>
