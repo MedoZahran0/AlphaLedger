@@ -103,7 +103,7 @@ public sealed class WindowsDialogService
 
     public void PrintCompanyAccountStatement(
         string companyName,
-        IEnumerable<(DateOnly Date, string Type, string Description, string? Reference, string Currency, decimal Debit, decimal Credit, decimal Balance)> entries)
+        IEnumerable<(DateOnly Date, string Type, string Description, string Reference, string Currency, decimal Debit, decimal Credit, decimal Balance)> entries)
     {
         var localization = LocalizationService.Instance;
         var rows = entries.ToArray();
@@ -158,7 +158,7 @@ public sealed class WindowsDialogService
                 entry.Date.ToString("dd/MM/yyyy", localization.CurrentCulture),
                 entry.Type,
                 entry.Description,
-                entry.Reference ?? string.Empty,
+                entry.Reference,
                 entry.Currency,
                 entry.Debit == 0 ? "—" : entry.Debit.ToString("N2", localization.CurrentCulture),
                 entry.Credit == 0 ? "—" : entry.Credit.ToString("N2", localization.CurrentCulture),
