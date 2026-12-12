@@ -330,17 +330,42 @@ public partial class CompanyProfileViewModel : ObservableObject
             TaxReturns.Add(taxReturn);
 
         var fees = await _feeService.GetFeesAsync(_companyId);
+        var operationsById = Operations.ToDictionary(operation => operation.Id);
+        foreach (var fee in fees)
+        {
+            // Hydrate display-only relationships for the company profile without changing persisted data.
+            if (fee.OperationId is Guid operationId && operationsById.TryGetValue(operationId, out var operation))
+                fee.Operation = operation;
+        }
+
         Fees.Clear();
         foreach (var fee in fees.OrderByDescending(item => item.FeeDate))
             Fees.Add(fee);
 
         var collections = await _collectionService.GetCollectionsAsync(_companyId);
+        var feesById = fees.ToDictionary(fee => fee.Id);
+        foreach (var collection in collections)
+        {
+            if (collection.FeeId is Guid feeId && feesById.TryGetValue(feeId, out var fee))
+                collection.Fee = fee;
+        }
+
         Collections.Clear();
         foreach (var collection in collections.OrderByDescending(item => item.CollectionDate))
             Collections.Add(collection);
 
-        TotalAgreedFees = fees.Where(fee => fee.Status != FeeStatus.Cancelled).Sum(fee => fee.Amount);
-        TotalCollections = collections.Where(collection => !collection.IsReversed).Sum(collection => collection.AmountReceived);
+        // The account balance includes only agreed/payable fees and active receipts allocated to those fees.
+        // Draft and cancelled fees must not inflate the client's outstanding balance.
+        var payableFees = fees
+            .Where(fee => fee.Status is not FeeStatus.Cancelled and not FeeStatus.Draft)
+            .ToArray();
+        var payableFeeIds = payableFees.Select(fee => fee.Id).ToHashSet();
+        TotalAgreedFees = payableFees.Sum(fee => fee.Amount);
+        TotalCollections = collections
+            .Where(collection => !collection.IsReversed &&
+                collection.FeeId.HasValue &&
+                payableFeeIds.Contains(collection.FeeId.Value))
+            .Sum(collection => collection.AmountReceived);
         OutstandingBalance = TotalAgreedFees - TotalCollections;
     }
 
