@@ -745,4 +745,7 @@
     <system:String x:Key="AccountStatementFee">Fee</system:String>
     <system:String x:Key="AccountStatementCollection">Collection</system>
     <system:String x:Key="AccountStatementReversal">Reversed collection</system>
+    <system:String x:Key="AccountStatementDebitTotal">Debit total</system:String>
+    <system:String x:Key="AccountStatementCreditTotal">Credit total</system>
+    <system:String x:Key="AccountStatementClosingBalance">Closing balance</system>
 </ResourceDictionary>
