@@ -125,9 +125,11 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="1.1*"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="1.2*"/>
                     </Grid.RowDefinitions>
                     <Grid Grid.Row="0" Margin="0,0,0,12">
                         <Grid.ColumnDefinitions>
@@ -155,6 +157,21 @@
                         </DataGrid.Columns>
                     </DataGrid>
                     <TextBlock Grid.Row="3" Text="{DynamicResource CollectionHistoryTitle}" FontWeight="Bold" Margin="0,0,0,6"/>
+                    <DockPanel Grid.Row="5" Margin="0,12,0,6">
+                        <Button DockPanel.Dock="Right" Content="طباعة كشف الحساب" Command="{Binding PrintAccountStatementCommand}" Style="{StaticResource SecondaryButtonStyle}"/>
+                        <TextBlock Text="كشف حساب الشركة" FontWeight="Bold" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <DataGrid Grid.Row="6" ItemsSource="{Binding AccountStatement}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="التاريخ" Binding="{Binding Date, StringFormat='{}{0:dd/MM/yyyy}'}" Width="110"/>
+                            <DataGridTextColumn Header="الحركة" Binding="{Binding Type}" Width="130"/>
+                            <DataGridTextColumn Header="البيان" Binding="{Binding Description}" Width="2*"/>
+                            <DataGridTextColumn Header="المرجع" Binding="{Binding Reference}" Width="*"/>
+                            <DataGridTextColumn Header="مدين" Binding="{Binding Debit, StringFormat='{}{0:N2}'}" Width="110"/>
+                            <DataGridTextColumn Header="دائن" Binding="{Binding Credit, StringFormat='{}{0:N2}'}" Width="110"/>
+                            <DataGridTextColumn Header="الرصيد" Binding="{Binding Balance, StringFormat='{}{0:N2}'}" Width="120"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
                     <DataGrid Grid.Row="4" ItemsSource="{Binding Collections}" AutoGenerateColumns="False" CanUserAddRows="False">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="{DynamicResource CollectionHeaderDate}" Binding="{Binding CollectionDate, StringFormat='{}{0:d}'}" Width="130"/>
